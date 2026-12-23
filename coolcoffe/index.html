@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cool Coffe</title>
+<meta name="description" content="Instala la app de Cool Coffe para enviar tickets y facturas a la asesoría.">
+<meta name="theme-color" content="#2B1B12">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cool Coffe">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+  :root {
+    --cafe: #2B1B12;
+    --caramelo: #D9A05B;
+    --caramelo-osc: #BF8440;
+    --crema: #F8EBD9;
+    --gris: #6b7280;
+    --fondo: #f3f3f1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--fondo);
+    color: #1c1c1c;
+    font-size: 17px;
+  }
+  .oculto { display: none !important; }
+
+  /* ---------- Modo app: la app de Google a pantalla completa ---------- */
+  body.modo-app { background: var(--cafe); overflow: hidden; }
+  #marco {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    border: 0;
+    background: var(--fondo);
+  }
+  #cargando {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: var(--cafe); color: var(--crema);
+    font-size: 16px;
+    z-index: 2;
+    transition: opacity .3s;
+  }
+  #cargando img { width: 96px; height: 96px; border-radius: 22px; }
+  #cargando.fuera { opacity: 0; pointer-events: none; }
+
+  /* ---------- Modo instalador ---------- */
+  header { background: var(--cafe); color: #fff; text-align: center; padding: 26px 16px 22px; }
+  header img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+  header h1 { margin: 14px 0 4px; font-size: 24px; color: var(--caramelo); }
+  header p { margin: 0; font-size: 15px; color: #ddd; }
+  main { max-width: 480px; margin: 0 auto; padding: 18px 16px 30px; }
+  .tarjeta { background: #fff; border: 1px solid #dcdcd8; border-radius: 14px; padding: 18px 16px; margin-bottom: 14px; }
+  .tarjeta h2 { margin: 0 0 10px; font-size: 19px; color: var(--cafe); }
+  .tarjeta p { margin: 0 0 12px; line-height: 1.45; }
+  .boton {
+    display: block; width: 100%;
+    border: 0; border-radius: 12px;
+    padding: 18px 12px;
+    font: inherit; font-size: 19px; font-weight: 800;
+    text-align: center; text-decoration: none;
+    cursor: pointer;
+    background: var(--caramelo); color: var(--cafe);
+    box-shadow: 0 3px 0 var(--caramelo-osc);
+  }
+  .boton:active { transform: translateY(2px); box-shadow: none; }
+  .boton.secundario { background: #e6e6e2; color: var(--cafe); box-shadow: none; font-size: 17px; font-weight: 700; }
+  .pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; }
+  .pasos li {
+    counter-increment: paso;
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 10px 0; border-top: 1px solid #eee; line-height: 1.4;
+  }
+  .pasos li:first-child { border-top: 0; }
+  .pasos li::before {
+    content: counter(paso);
+    flex: none;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--cafe); color: var(--caramelo);
+    font-weight: 800; text-align: center; line-height: 30px;
+  }
+  .icono-linea { display: inline-block; vertical-align: -5px; width: 22px; height: 22px; }
+  .ok { background: #e3f4ea; color: #145c33; border-radius: 12px; padding: 16px; line-height: 1.45; }
+  .nota { font-size: 14px; color: var(--gris); line-height: 1.4; }
+  .enlace { display: block; text-align: center; margin-top: 18px; font-size: 15px; color: var(--cafe); }
+  footer { text-align: center; font-size: 12px; color: var(--gris); padding: 0 16px 24px; }
+</style>
+</head>
+<body>
+
+<!-- Modo app (abierta desde el icono de la pantalla de inicio) -->
+<div id="cargando" class="oculto"><img src="icono-192.png" alt=""><span>Abriendo Cool Coffe…</span></div>
+<iframe id="marco" class="oculto" title="Cool Coffe (Contabilidad)"></iframe>
+
+<!-- Modo instalador (abierta desde el enlace de WhatsApp) -->
+<div id="instalador" class="oculto">
+  <header>
+    <img src="icono-192.png" alt="Icono de Cool Coffe">
+    <h1>Cool Coffe</h1>
+    <p>Envío de tickets y facturas a la asesoría</p>
+  </header>
+  <main>
+    <!-- Android con el botón de instalar disponible -->
+    <section id="vistaInstalar" class="tarjeta oculto">
+      <h2>Instala la app en tu móvil</h2>
+      <p>Pulsa el botón y después <b>«Instalar»</b>. El icono de Cool Coffe aparecerá en tu pantalla de inicio.</p>
+      <button id="btnInstalar" class="boton">📲 Instalar la app</button>
+    </section>
+
+    <!-- Instalada -->
+    <section id="vistaHecho" class="tarjeta oculto">
+      <div class="ok">✔ <b>¡Ya está instalada!</b><br>Busca el icono de <b>Cool Coffe</b> en tu pantalla de inicio y ábrela desde allí.
+        La primera vez te pedirá tu nombre para que la asesoría active el móvil.</div>
+    </section>
+
+    <!-- Android sin botón: abierta dentro de WhatsApp u otro navegador -->
+    <section id="vistaChrome" class="tarjeta oculto">
+      <h2>Ábrelo en Chrome para instalarla</h2>
+      <p>Pulsa este botón. Se abrirá Chrome con el botón de instalar.</p>
+      <a id="btnChrome" class="boton" href="#">Abrir en Chrome</a>
+      <p class="nota" style="margin-top:14px">Si ya estás en Chrome y no sale el botón, pulsa el menú <b>⋮</b> (arriba a la derecha)
+        y elige <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b>.</p>
+    </section>
+
+    <!-- iPhone / iPad -->
+    <section id="vistaIos" class="tarjeta oculto">
+      <h2>Añádela a tu pantalla de inicio</h2>
+      <p id="avisoSafari" class="nota oculto"><b>Primero abre este enlace en Safari</b> (el navegador de la brújula):
+        mantén pulsado el enlace, cópialo y pégalo en Safari.</p>
+      <ol class="pasos">
+        <li><span>Pulsa el botón <b>Compartir</b>
+          <svg class="icono-linea" viewBox="0 0 24 24" aria-label="Compartir" fill="none" stroke="#0a7aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+          abajo (en el iPad, arriba).</span></li>
+        <li><span>Baja y elige <b>«Añadir a pantalla de inicio»</b>
+          <svg class="icono-linea" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1c1c1c" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>.</span></li>
+        <li><span>Pulsa <b>«Añadir»</b> arriba a la derecha.</span></li>
+        <li><span>Abre <b>Cool Coffe</b> desde el icono nuevo. La primera vez te pedirá tu nombre para que la asesoría active el móvil.</span></li>
+      </ol>
+    </section>
+
+    <!-- Ordenador -->
+    <section id="vistaPc" class="tarjeta oculto">
+      <h2>Este enlace es para el móvil</h2>
+      <p>Ábrelo en el móvil del centro para instalar la app. También puedes usarla en este ordenador.</p>
+      <button id="btnInstalarPc" class="boton oculto">💻 Instalar en este ordenador</button>
+    </section>
+
+    <a class="enlace" href="?app=1">Usar sin instalar</a>
+  </main>
+  <footer>Un servicio de Pérez Torres &amp; Asociados</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // App de Google Apps Script que se muestra dentro (la misma del enlace de siempre)
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbyDON_6gznZ-4Jyqw40HGthLLz46MmWYljIpikNKy88CQv3bdRaWL_JQnFpkp_JLw-_/exec';
+  var CLAVE = 'ZFp3oyvFNKZzg6DuVRQiVrCd';
+  var CLAVE_MOVIL = 'coolcoffe.movil';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var ua = navigator.userAgent || '';
+  var esIos = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var esAndroid = /Android/i.test(ua);
+  var instalada = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var modoApp = instalada || /[?&]app=1\b/.test(location.search);
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+
+  // Identificador de este móvil: la asesoría lo activa en su hoja. Se crea una sola vez.
+  function idMovil() {
+    var d = '';
+    try { d = localStorage.getItem(CLAVE_MOVIL) || ''; } catch (e) {}
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(d)) {
+      var b = new Uint8Array(18);
+      crypto.getRandomValues(b);
+      d = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      try { localStorage.setItem(CLAVE_MOVIL, d); } catch (e) {}
+    }
+    return d;
+  }
+
+  // ---------- Modo app ----------
+  if (modoApp) {
+    document.body.classList.add('modo-app');
+    $('cargando').classList.remove('oculto');
+    var marco = $('marco');
+    marco.addEventListener('load', function () { $('cargando').classList.add('fuera'); });
+    marco.src = APP_URL + '?k=' + encodeURIComponent(CLAVE) + '&d=' + encodeURIComponent(idMovil());
+    marco.classList.remove('oculto');
+    return;
+  }
+
+  // ---------- Modo instalador ----------
+  $('instalador').classList.remove('oculto');
+  var aviso = null;
+
+  function ver(id) {
+    ['vistaInstalar', 'vistaHecho', 'vistaChrome', 'vistaIos', 'vistaPc'].forEach(function (x) {
+      $(x).classList.toggle('oculto', x !== id);
+    });
+  }
+
+  function instalar() {
+    if (!aviso) return;
+    aviso.prompt();
+    aviso.userChoice.then(function (r) {
+      if (r && r.outcome === 'accepted') ver('vistaHecho');
+    });
+    aviso = null;
+  }
+
+  window.addEventListener('beforeinstallprompt', function (ev) {
+    ev.preventDefault();
+    aviso = ev;
+    if (esIos) return;
+    if (esAndroid) ver('vistaInstalar');
+    else $('btnInstalarPc').classList.remove('oculto');
+  });
+  window.addEventListener('appinstalled', function () { ver('vistaHecho'); });
+  $('btnInstalar').addEventListener('click', instalar);
+  $('btnInstalarPc').addEventListener('click', instalar);
+
+  if (esIos) {
+    // Fuera de Safari (Chrome, WhatsApp…) no se puede añadir a la pantalla de inicio
+    var safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram|WhatsApp/.test(ua);
+    $('avisoSafari').classList.toggle('oculto', safari);
+    ver('vistaIos');
+  } else if (esAndroid) {
+    // Enlace que abre esta misma página en Chrome (WhatsApp abre los enlaces en su propio navegador)
+    $('btnChrome').href = 'intent://' + location.host + location.pathname +
+      '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+      encodeURIComponent(location.href) + ';end';
+    // Si en unos segundos Chrome no ofrece instalar, se explica cómo hacerlo
+    setTimeout(function () { if (!aviso && $('vistaHecho').classList.contains('oculto')) ver('vistaChrome'); }, 2500);
+  } else {
+    ver('vistaPc');
+  }
+})();
+</script>
+</body>
+</html>
