@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<style>
+  :root {
+    --negro: #141414;
+    --amarillo: #FDD300;
+    --amarillo-osc: #E3BC00;
+    --amarillo-claro: #FFF7D1;
+    --verde: #1e8e4e;
+    --verde-claro: #e3f4ea;
+    --gris: #6b7280;
+    --borde: #dcdcd8;
+    --fondo: #f3f3f1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--fondo);
+    color: #1c1c1c;
+    font-size: 17px;
+  }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Cabecera: de los talleres Midas a la asesoría ---------- */
+  header { background: var(--negro); color: #fff; }
+  .ruta {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 14px 16px 10px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    column-gap: 12px;
+    row-gap: 6px;
+    align-items: center;
+  }
+  .logo-midas { display: block; width: 104px; height: auto; }
+  .ruta .logo-midas { grid-column: 1; grid-row: 1; }
+  .ruta .trayecto { grid-column: 2; grid-row: 1; }
+  .ruta .sello { grid-column: 3; grid-row: 1; justify-self: end; }
+  .pie-logo { font-size: 11px; line-height: 1.25; color: #bdbdbd; letter-spacing: .2px; }
+  .pie-origen { grid-column: 1; grid-row: 2; }
+  .pie-destino { grid-column: 3; grid-row: 2; text-align: right; }
+  .franja {
+    background: var(--amarillo);
+    color: var(--negro);
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    padding: 6px 10px;
+  }
+
+  /* Trayecto con los documentos que viajan */
+  .trayecto { position: relative; height: 30px; }
+  .trayecto .linea {
+    position: absolute; left: 2px; right: 12px; top: 50%;
+    height: 3px; margin-top: -1.5px;
+    background-image: repeating-linear-gradient(90deg, var(--amarillo) 0 6px, transparent 6px 12px);
+    background-size: 12px 3px;
+    opacity: .55;
+    animation: cinta 1s linear infinite;
+  }
+  .trayecto .flecha {
+    position: absolute; right: 0; top: 50%; margin-top: -6px;
+    width: 0; height: 0;
+    border-left: 10px solid var(--amarillo);
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+  }
+  .papel {
+    position: absolute; left: 0; top: 50%;
+    width: 15px; height: 19px; margin-top: -10px;
+    border-radius: 2px;
+    background:
+      linear-gradient(#c4c4c4, #c4c4c4) 3px 6px / 9px 1.5px no-repeat,
+      linear-gradient(#c4c4c4, #c4c4c4) 3px 9.5px / 9px 1.5px no-repeat,
+      linear-gradient(var(--amarillo-osc), var(--amarillo-osc)) 3px 13px / 6px 2px no-repeat,
+      #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,.55);
+    opacity: 0;
+  }
+  .papel::after {
+    content: '';
+    position: absolute; top: 0; right: 0;
+    border-style: solid;
+    border-width: 0 5px 5px 0;
+    border-color: transparent var(--negro) #cfcfcf transparent;
+  }
+  header .papel { animation: viaje 3.6s ease-in-out infinite; }
+  header .papel.p2 { display: none; }
+  header.enviando .papel { animation-duration: 1.1s; }
+  header.enviando .papel.p2 { display: block; animation-delay: .55s; }
+  header.enviando .linea { animation-duration: .35s; opacity: .9; }
+
+  .sello {
+    position: relative;
+    flex: none;
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 3px rgba(253,211,0,.25);
+  }
+  .sello svg { width: 36px; height: auto; display: block; }
+
+  @keyframes cinta { to { background-position: 12px 0; } }
+  @keyframes viaje {
+    0%   { left: 0; opacity: 0; transform: translateY(0) rotate(-10deg); }
+    12%  { opacity: 1; }
+    40%  { transform: translateY(-8px) rotate(6deg); }
+    60%  { opacity: 1; }
+    70%  { left: calc(100% - 15px); opacity: 0; transform: translateY(0) rotate(0); }
+    100% { left: calc(100% - 15px); opacity: 0; }
+  }
+
+  /* ---------- Contenido ---------- */
+  main { padding: 16px; max-width: 520px; margin: 0 auto; }
+  .tarjeta {
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .etq { display: block; font-size: 14px; color: var(--gris); margin-bottom: 6px; }
+  input[type=date], input[type=text] {
+    width: 100%;
+    font-size: 17px;
+    padding: 9px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+  }
+  .taller-grande { font-size: 21px; font-weight: 700; }
+  .serie { margin-top: 8px; font-size: 14px; color: var(--gris); word-break: break-all; }
+  .serie b { color: #1c1c1c; }
+  .botones { display: flex; gap: 10px; margin-bottom: 14px; }
+  .botones > label { flex: 1; }
+  .botones > .boton { display: flex; align-items: center; justify-content: center; }
+
+  /* Recuadro para añadir archivos (fotos o PDF). En el PC también se pueden arrastrar. */
+  .zona {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px;
+    padding: 10px;
+    border: 2px dashed #b4b4ae;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--negro);
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .zona small { font-size: 13px; font-weight: 500; color: var(--gris); }
+  .zona:active, .zona.encima { border-color: var(--negro); background: var(--amarillo-claro); }
+  .solo-pc { display: none; }
+  .pc .solo-pc { display: block; }
+  .pc .solo-movil { display: none !important; }
+  .pc .zona { padding: 30px 16px; border-width: 3px; }
+  .pc .zona:hover { border-color: var(--negro); background: var(--amarillo-claro); }
+  .pc .zona .grande { font-size: 20px; }
+
+  /* Aviso al arrastrar archivos sobre la app */
+  #soltar {
+    position: fixed; inset: 0;
+    z-index: 15;
+    background: rgba(20,20,20,.8);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    pointer-events: none;
+  }
+  .soltar-caja {
+    width: 100%;
+    max-width: 420px;
+    border: 3px dashed var(--amarillo);
+    border-radius: 18px;
+    padding: 34px 20px;
+    text-align: center;
+    color: #fff;
+  }
+  .soltar-icono { font-size: 44px; line-height: 1; }
+  .soltar-titulo { font-size: 22px; font-weight: 800; color: var(--amarillo); margin-top: 10px; }
+  .soltar-texto { font-size: 15px; color: #ddd; margin-top: 6px; }
+  button, .boton {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 10px;
+    padding: 16px 10px;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    color: #fff;
+    background: var(--negro);
+    font-family: inherit;
+  }
+  button:active, .boton:active { background: #000; }
+  .secundario { background: #e6e6e2; color: var(--negro); }
+  .secundario:active { background: #d6d6d1; }
+  .enviar {
+    background: var(--amarillo);
+    color: var(--negro);
+    font-size: 19px;
+    font-weight: 800;
+    padding: 18px 10px;
+    box-shadow: 0 3px 0 var(--amarillo-osc);
+  }
+  .enviar:active { background: var(--amarillo-osc); box-shadow: none; transform: translateY(2px); }
+  button:disabled { opacity: .45; }
+  input[type=file] { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .espacio { height: 10px; }
+
+  /* Taller bloqueado en la pantalla principal */
+  .bloqueado {
+    border: 2px solid var(--negro);
+    background: #fff;
+    box-shadow: inset 6px 0 0 var(--amarillo);
+    padding-left: 20px;
+  }
+  .fila { display: flex; align-items: center; gap: 12px; }
+  .fila > div { flex: 1; min-width: 0; }
+  .mini {
+    width: auto;
+    flex: none;
+    padding: 10px 14px;
+    font-size: 15px;
+    background: #e6e6e2;
+    color: var(--negro);
+  }
+  .mini:active { background: #d6d6d1; }
+
+  /* Pantallas de confirmar / elegir taller */
+  .pregunta { font-size: 19px; font-weight: 700; margin: 4px 2px 12px; }
+  .confirmar-tarjeta { text-align: center; padding: 22px 14px; border: 2px solid var(--negro); }
+  .confirmar-tarjeta .taller-grande { font-size: 24px; margin: 4px 0; }
+  .opcion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    background: #fff;
+    color: #1c1c1c;
+    border: 2px solid var(--borde);
+    padding: 12px;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+  .opcion:active { background: var(--amarillo-claro); }
+  .opcion .cod {
+    flex: none;
+    min-width: 58px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: var(--negro);
+    color: var(--amarillo);
+    font-size: 15px;
+    font-weight: 800;
+    text-align: center;
+  }
+  .opcion .nom { flex: 1; }
+  .opcion .marca {
+    flex: none;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--borde);
+    color: var(--amarillo);
+    font-size: 16px;
+    line-height: 24px;
+    text-align: center;
+  }
+  .opcion.sel { border-color: var(--negro); background: var(--amarillo-claro); }
+  .opcion.sel .marca { background: var(--negro); border-color: var(--negro); }
+  .opcion .actual { font-size: 12px; color: var(--gris); font-weight: 400; display: block; }
+
+  /* Lista de documentos */
+  .titulo-lista { font-weight: 600; margin: 0 2px 10px; }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .item img {
+    width: 84px; height: 84px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #eee;
+    flex: none;
+  }
+  .item .pdf {
+    width: 84px; height: 84px;
+    border-radius: 8px;
+    background: #fdecea;
+    color: #b3261e;
+    font-size: 20px;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex: none;
+  }
+  .item .pdf { flex-direction: column; gap: 2px; }
+  .item .pdf small { font-size: 12px; font-weight: 700; }
+  .item.pagina { border-left: 5px solid var(--amarillo); }
+  .item .datos { flex: 1; min-width: 0; }
+  .item .datos .separar {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.3;
+    color: #1c1c1c;
+    cursor: pointer;
+  }
+  .separar input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--negro); }
+  .aviso-pag { margin-top: 6px; font-size: 13px; color: #8e2a20; }
+  .item .archivo { font-size: 12px; color: var(--gris); overflow-wrap: anywhere; margin-top: 4px; }
+  .item .datos label { display: block; font-size: 13px; color: var(--gris); margin-bottom: 4px; }
+  .item .quitar {
+    flex: none;
+    width: 44px; height: 44px;
+    padding: 0;
+    font-size: 20px;
+    border-radius: 50%;
+    background: #f1f1ee;
+    color: #8e2a20;
+  }
+  .como {
+    background: var(--amarillo-claro);
+    color: #4d3f00;
+    border-left: 4px solid var(--amarillo);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    font-size: 15px;
+  }
+
+  #estado {
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+    font-size: 16px;
+    display: none;
+    white-space: pre-line;
+    word-break: break-all;
+  }
+  #estado.ok { display: block; background: var(--verde-claro); color: #145c33; }
+  #estado.error { display: block; background: #fbe7e5; color: #8e2a20; word-break: normal; }
+  #estado.info { display: block; background: #e9e9e5; color: #333; word-break: normal; }
+  /* Alta y espera de activación del aparato */
+  .alta { text-align: center; padding: 22px 16px; }
+  .alta h2 { font-size: 20px; margin: 4px 0 8px; color: var(--negro); }
+  .alta p { font-size: 15px; color: #444; margin: 0 0 14px; line-height: 1.4; }
+  .alta .icono-alta { font-size: 40px; line-height: 1; }
+  .alta input { margin-bottom: 12px; text-align: center; }
+  .oculto { display: none !important; }
+  .pie { font-size: 13px; color: var(--gris); text-align: center; margin-top: 6px; }
+  .firma {
+    margin: 26px auto 6px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--gris);
+    letter-spacing: .4px;
+  }
+  .firma img { display: block; width: 190px; height: auto; margin: 6px auto 0; }
+
+  #visor {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.92);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10;
+  }
+  #visor img { max-width: 100%; max-height: 100%; }
+
+  /* ---------- Aviso de envío correcto ---------- */
+  #exito {
+    position: fixed; inset: 0;
+    z-index: 20;
+    background: rgba(0,0,0,.72);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    animation: fondo .25s ease-out both;
+  }
+  .exito-caja {
+    width: 100%;
+    max-width: 380px;
+    background: var(--negro);
+    color: #fff;
+    border-top: 5px solid var(--amarillo);
+    border-radius: 18px;
+    padding: 26px 20px 18px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,.5);
+    animation: entra .35s cubic-bezier(.2,1.2,.4,1) both;
+  }
+  .exito-ruta { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .exito-ruta .logo-midas { width: 92px; flex: none; }
+  .exito-vuelo { flex: 1; height: 64px; }
+  .exito-vuelo .papel { animation: vuelo 1s cubic-bezier(.45,.05,.35,1) .2s both; }
+  .exito-vuelo .p2, .exito-vuelo .p3 { display: none; }
+  #exito.varios .p2 { display: block; animation-delay: .38s; }
+  #exito.varios .p3 { display: block; animation-delay: .56s; }
+  .sello.grande { width: 76px; height: 76px; }
+  .sello.grande svg { width: 54px; }
+  .exito-caja .sello { animation: pop .55s ease-out 1.2s both; }
+  .exito-caja .sello::before {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    border: 3px solid var(--amarillo);
+    opacity: 0;
+    animation: onda .9s ease-out 1.2s both;
+  }
+  .check {
+    position: absolute; right: -6px; bottom: -6px;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--verde);
+    border: 2px solid var(--negro);
+    color: #fff;
+    font-size: 15px;
+    line-height: 24px;
+    font-weight: 700;
+    transform: scale(0);
+    animation: aparece .35s cubic-bezier(.2,1.6,.4,1) 1.5s both;
+  }
+  .exito-titulo { font-size: 22px; font-weight: 800; color: var(--amarillo); animation: sube .4s ease-out 1.4s both; }
+  .exito-texto { font-size: 15px; color: #ddd; margin-top: 6px; animation: sube .4s ease-out 1.5s both; }
+  .exito-toca { font-size: 12px; color: #8a8a8a; margin-top: 16px; }
+
+  @keyframes fondo { from { background: rgba(0,0,0,0); } }
+  @keyframes entra { from { opacity: 0; transform: translateY(20px) scale(.95); } }
+  @keyframes vuelo {
+    0%   { left: 0; opacity: 0; transform: translateY(0) rotate(-14deg) scale(1.3); }
+    15%  { opacity: 1; }
+    50%  { transform: translateY(-28px) rotate(10deg) scale(1.6); }
+    85%  { opacity: 1; }
+    100% { left: calc(100% - 15px); opacity: 0; transform: translateY(0) rotate(0) scale(.6); }
+  }
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  @keyframes onda { 0% { transform: scale(1); opacity: 0; } 10% { opacity: .9; } 100% { transform: scale(1.6); opacity: 0; } }
+  @keyframes aparece { to { transform: scale(1); } }
+  @keyframes sube { from { opacity: 0; transform: translateY(8px); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .papel { display: none !important; }
+    .trayecto .linea, #exito, .exito-caja, .exito-caja .sello, .exito-caja .sello::before,
+    .exito-titulo, .exito-texto, .check { animation: none !important; }
+    .check { transform: none; }
+  }
+</style>
+<title>Archipiélago Barcelona</title>
+<meta name="description" content="App de Archipiélago Barcelona para enviar tickets y facturas a la asesoría.">
+<meta name="theme-color" content="#141414">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Barcelona">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+  /* ---------- Instalador (abierto desde el enlace) ---------- */
+  #instalador { min-height: 100vh; }
+  .ins-cabecera { background: var(--negro); color: #fff; text-align: center; padding: 26px 16px 22px; }
+  .ins-cabecera img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+  .ins-cabecera h1 { margin: 14px 0 4px; font-size: 24px; color: var(--amarillo); }
+  .ins-cabecera p { margin: 0; font-size: 15px; color: #ddd; }
+  .ins-main { max-width: 480px; margin: 0 auto; padding: 18px 16px 30px; }
+  .ins-tarjeta { background: #fff; border: 1px solid #dcdcd8; border-radius: 14px; padding: 18px 16px; margin-bottom: 14px; }
+  .ins-tarjeta h2 { margin: 0 0 10px; font-size: 19px; color: var(--negro); }
+  .ins-tarjeta p { margin: 0 0 12px; line-height: 1.45; }
+  .ins-boton {
+    display: block; width: 100%;
+    border: 0; border-radius: 12px;
+    padding: 18px 12px;
+    font: inherit; font-size: 19px; font-weight: 800;
+    text-align: center; text-decoration: none;
+    cursor: pointer;
+    background: var(--amarillo); color: var(--negro);
+    box-shadow: 0 3px 0 var(--amarillo-osc);
+  }
+  .ins-boton:active { transform: translateY(2px); box-shadow: none; }
+  .ins-pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; }
+  .ins-pasos li {
+    counter-increment: paso;
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 10px 0; border-top: 1px solid #eee; line-height: 1.4;
+  }
+  .ins-pasos li:first-child { border-top: 0; }
+  .ins-pasos li::before {
+    content: counter(paso);
+    flex: none;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--negro); color: var(--amarillo);
+    font-weight: 800; text-align: center; line-height: 30px;
+  }
+  .ins-icono { display: inline-block; vertical-align: -5px; width: 22px; height: 22px; }
+  .ins-ok { background: #e3f4ea; color: #145c33; border-radius: 12px; padding: 16px; line-height: 1.45; }
+  .ins-nota { font-size: 14px; color: var(--gris); line-height: 1.4; }
+  .ins-enlace { display: block; text-align: center; margin-top: 18px; font-size: 15px; color: var(--negro); }
+  .ins-pie { text-align: center; font-size: 12px; color: var(--gris); padding: 0 16px 24px; }
+</style>
+<script>
+  // Entrada de la app en Google (doPost de Codigo.gs) y clave de la app
+  window.API_URL = 'https://script.google.com/macros/s/AKfycbz5LFBv6Oc6xox9Ked7i0HRSn6-GycfXuVTT8Md9xLdaGJsMxyfHE9QoS5bZ1Tyvunj/exec';
+  window.CLAVE_APP = 'YwiB65S4YA5JKFun9Nli1OJn';
+</script>
+</head>
+<body>
+
+<!-- Instalador: abierto desde el enlace de WhatsApp -->
+<div id="instalador" class="oculto">
+  <div class="ins-cabecera">
+    <img src="icono-192.png" alt="Icono de Archipiélago Barcelona">
+    <h1>Archipiélago Barcelona</h1>
+    <p>Envío de tickets y facturas a la asesoría</p>
+  </div>
+  <div class="ins-main">
+    <!-- Android con el botón de instalar disponible -->
+    <section id="vistaInstalar" class="ins-tarjeta oculto">
+      <h2>Instala la app en tu móvil</h2>
+      <p>Pulsa el botón y después <b>«Instalar»</b>. El icono de Archipiélago Barcelona aparecerá en tu pantalla de inicio.</p>
+      <button id="btnInstalar" class="ins-boton">📲 Instalar la app</button>
+    </section>
+
+    <!-- Instalada -->
+    <section id="vistaHecho" class="ins-tarjeta oculto">
+      <div class="ins-ok">✔ <b>¡Ya está instalada!</b><br>Busca el icono de <b>Archipiélago Barcelona</b> en la pantalla de inicio del móvil
+        o en el escritorio del ordenador y ábrela desde allí. La primera vez te pedirá tu nombre para que la asesoría te active.</div>
+    </section>
+
+    <!-- Android sin botón: abierta dentro de WhatsApp u otro navegador -->
+    <section id="vistaChrome" class="ins-tarjeta oculto">
+      <h2>Ábrelo en Chrome para instalarla</h2>
+      <p>Pulsa este botón. Se abrirá Chrome con el botón de instalar.</p>
+      <a id="btnChrome" class="ins-boton" href="#">Abrir en Chrome</a>
+      <p class="ins-nota" style="margin-top:14px">Si ya estás en Chrome y no sale el botón, pulsa el menú <b>⋮</b> (arriba a la derecha)
+        y elige <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b>.</p>
+    </section>
+
+    <!-- iPhone / iPad -->
+    <section id="vistaIos" class="ins-tarjeta oculto">
+      <h2>Añádela a tu pantalla de inicio</h2>
+      <p id="avisoSafari" class="ins-nota oculto"><b>Primero ábrela en Safari</b> (el navegador de la brújula):
+        copia el enlace y pégalo en Safari. Desde otros navegadores no siempre se puede.</p>
+      <ol class="ins-pasos">
+        <li><span><b>Si se ha abierto dentro de WhatsApp</b>, pulsa la brújula de Safari (abajo a la derecha)
+          o <b>•••</b> y <b>«Abrir en Safari»</b>. Dentro de WhatsApp no sale la opción de añadir.</span></li>
+        <li><span>En Safari, pulsa <b>Compartir</b>
+          <svg class="ins-icono" viewBox="0 0 24 24" aria-label="Compartir" fill="none" stroke="#0a7aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+          abajo (en el iPad, arriba). <b>Si no lo ves</b>, pulsa <b>•••</b> (abajo a la derecha) y después <b>Compartir</b>.</span></li>
+        <li><span>Sube la lista con el dedo y elige <b>«Añadir a pantalla de inicio»</b>
+          <svg class="ins-icono" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1c1c1c" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>.
+          Si no aparece, pulsa <b>«Ver más»</b> al final de la lista.</span></li>
+        <li><span>Si sale <b>«Abrir como app web»</b>, déjalo activado. Pulsa <b>«Añadir»</b> arriba a la derecha.</span></li>
+        <li><span>Abre <b>Archipiélago Barcelona</b> desde el icono nuevo. La primera vez te pedirá tu nombre para que la asesoría active el móvil.</span></li>
+      </ol>
+    </section>
+
+    <!-- Ordenador -->
+    <section id="vistaPc" class="ins-tarjeta oculto">
+      <h2>Instala la app en este ordenador</h2>
+      <div id="pcListo" class="oculto">
+        <p>Pulsa el botón y después <b>«Instalar»</b>. Archipiélago Barcelona se abrirá en su propia ventana, con su icono.</p>
+        <button id="btnInstalarPc" class="ins-boton">💻 Instalar en este ordenador</button>
+      </div>
+      <p id="pcAyuda" class="oculto">Ábrela con <b>Chrome</b> o <b>Edge</b> para poder instalarla. Si ya estás en uno de los dos,
+        seguramente ya está instalada: búscala en el escritorio o en el menú Inicio.</p>
+      <p class="ins-nota" style="margin:14px 0 0">Para el móvil sirve este mismo enlace: ábrelo desde el móvil.</p>
+    </section>
+
+    <a class="ins-enlace" href="?app=1">Usar sin instalar</a>
+  </div>
+  <div class="ins-pie">Un servicio de Pérez Torres &amp; Asociados</div>
+</div>
+
+<!-- La app: abierta desde el icono instalado (o con ?app=1) -->
+<div id="raizApp" class="oculto">
+<header id="cabecera">
+  <h1 class="sr" id="nombreApp">Archipielago Automecanica (Contabilidad)</h1>
+  <div class="ruta">
+    <img id="logoMidas" class="logo-midas" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATgAAABlCAMAAADuxg/FAAABgFBMVEUAAAD80gD+1gD80gD90wD80gD//gD80gD80gD80gD+ygD/vAD9zQD+4wD/AAD/qgD/fwD7zgCqqgD7zwDX1wC/vwD/mgDatgD/VQB/fwDMmQCqVQCq/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADukyCIAAAAgHRSTlMA+xHRLk4BsI9uDwYsDAEDAkYDZwYEBQcDAgUDAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgBdJQAABUQSURBVHja7V2JkiMpklUCQURAXOqqrZ7Z3f//zvUDCA4nFMrJmao1S1m3dSslIXg47s7zQ4/Hv+thlbO2/IvN/mBt8fT7ccKmnFd+C8+33cIfnFL89LBq9fD8G7oat3UFkAC81ToSr93hA/7k4SlApujhvpEqHgCMGeYJHvMwLIgQPMXn8zysIIwKnvHDAITfQpceSi3DpPXHx4ce58GAZA1jfKo8wIgvaj3CU8My+P0IB9UN04hIfehpWOCIZsA5EL+JngB0T1B8+zdgp8g5MwfgSKjiM8Bxccsyj/wEn6nvo1oouSBViNxglgTcx2TOlz70DApw/Qau0HLPhM40nFB9jPhkPJ+gS/INV/Zw8TwCPGA9xwTcPGQvDG5V31iVwKnzQI5TkjFE8fz/wazfHnD9WE1CSOsob4hiEj49me9jKrgky6nYxAfovu9jKtoHM18DByb1G6XmsQFww3iF2zi47zuDzI9cnlU9Pf8tHtz2/xqzIHLzhcjhjWL7Fi8JuNX0RA7MLLrFp4qz3n+N9O3r5Q3OuuPeYbG/96ziJUGLjxFxU0jURVbAfpH76NTlhWZPBPQlvr/XbHkHtFyi3vgxPOkPw2CQiHORyvwyP/jgkbZfIi9/92u233lWGbtVGYBoMfBYkDonXpj/HzZf7fYmGsfFl7R/t84B9bw3IY+bsNH77PYfcT66a9rBdlrr4R8gkEKMwcbQwyUVlwdzLCzDll+DY3Y+t8OXnR/ebovS+Rm7Im/t790IbRjYdl6z3V2GmR5WnhWsVhSXTDri5GxH3XiO8lAEw63+6B882J34XvoP/MNGZ8NN2ALjhS921rHSZ3AAQ4cEmX1lXxsUEIiukoYN3nsHy+JXSV7ZTouhmRz+bwdjbPgXFYybfUCsK42v8tjhDtGdlRaBKxjw8YxLsfJp3UCQlyW8GR/4dsQuWYTHgZDQINJKNs+vGtbMaQj4RnthSEAvKPOUoyeIDM8CcGht1YpftajK1gNAyuEeetpCgwIDM/Ck6XzgO2FnWQQgBuaDMaZdXxgAivFM4zhOUwj+GJNFx2hFW4BhNQu+f4wP/MCA32BIAnkWNKYRA2xOMWT8hTwC4YeBEWdlsQG06WvnAVbiWsfCmBlmjZvlBZ4cQ1owPAO3+xhKpcMFXwnWYMBPL2AQLC6C1JNFF5nmRSfCoQ/wC+RO8Z7jmCN5M8n3AzdmnObncLIqHHx0NBpNY8yYGIpqwNp/sOSwJOGgE4bemgvf4XCR5ECd7iaiR+s2SnUDUwMCjchVgowj4pzGKboR9SeBqOTZsKZIkocqfXvghGA6FPBClUYHFuQEwoS8qwPtlgvnKMhZAUGGxYhSkBTDHoF7+IxaLp1tlhx8sFuJTiTIvC9dJ4phnqRXMQAJOpxZCbewXZoALrCxoGaCJ4trX9RekiAGP4iRF4xnoRaukTWB9MVPZ5oQgvlDWAgK3jNAxmdN6949F4GA3Q3BMRtFHMT6go1h2eFB+dZSRNdC6HcaOyPQ7iJytY/iHEgN349g2Pm55DK38g3gI4ZJTabLHOEWI1gzvObrbXEmkeXlPQs1wBTXglIxBsQu2aggddXmFsTpq4eeqzOlSNw6Mp7O/EAGYK/UVIwgpw2pb06RDMrlEbSYyfhKftGX2nFV+aeBvCSprIKI9LXw78fdB4r3Wi7hBW9a8QvVeYM7Tlfc0tx/DGQeM1u+rRk2tLws9qTWbHkUJzUuRQFVwfMSci4bGEwZSGSubScyojZuyfJiulfIFdpdLbcF7gMEY6/MqcrX2ENuZOu4Zs5GxWOQukLbF5RfPiYhp5IszuUHUaTU6QlbtCq6WjCaF2eTMOvPIYdi4+6Sf/Un3dZq4ZcfDwYA9LTPzqKu9xMkY3UPOIvPSigAucB5rzVu8RhYQb8VyD2CQHtj5s+LXKapYCo3x+HUghK3pZKNCz2bGU/X4sajw7TQRWsOkyap4i9stpmOkL3aSRw6RlOVapG9C1wucneOWg74XgvcaRc0u9o9Q4FSZ0jXNOf0nBa6Gi1u9Jr7R2k0clwWVmE7KEBpObntsZ1BbiMQnLl8h/RLvCt/DA+OzgLmz4Uc5Q50mDdENzYvqxkUK15V58tVZ8nR5fB4a5qlby+0k3WfRY729jjTymJajx4vtKYmF3CrLlqZbSe/ALmwnldH502tG/k/0jeBs6N63DeCY3oLRvuwoUHtuUaZqMQL2/gZC4HumA9rXyLXjK5qfyNkBzBbJYoEua49hxidVUW3ctWDFu8ZPUuFr/UEBSUBWCZr27tjtien4Q2XvfehO91pR+qdr5V0ydVdgzo02QO5M4mKBtzMQ7n/dix1WjfAG0tKnBkB4UQCtl1XAV67epE31Tq+VItaLr95XR2MKzxhlWs47w4GmOdwme/uN52USuBsEYzT5BvvyDeEeZWuGAwA4aBj43kTLyJI5YXq0dN0YbGHQASg+/tsVSjKpC8z1CXp1IEZ6l5ccYe25FEMTFGt6gK4eTHqMvzLUswMtf2nr9wC9G9txgtYSme+gkniDNosmvQaqM8j3hwkGwL7utZxHbbgxSyZSySupKun7XlrUnRPthfhXJ1894xrVbkHqMcfJg9xlX4OmqOalFN9fwp9vu4e4mujkBWiYrzUCe4ORPFdJ1M9u9wFBjcqG1G01ZEud8FSE3NwBZx9NE5cZXZzNaiyk48WuSHlbD96jJagg6pmK9EI1BJdJVCjyPeM7WG2bTARVWK2vU/DFSQkjeKBGJOutPECvK1L/w6hG5u6NblBTCzaLRBINtCNgVNrA9pdOgsV0tK50NC91bS4ZDxAyDFsVnzmTEc+31ee4YghRFqbzf20yiM8Ercf42fLfAlcwZgBzepMex4I3iMQHRYdPaJ4YSfxynFcGJfagjtZ/MmVbXFJfkII8LWfxnIHWwWr6uvdaDIaRZlZvKUEiXMxed1nPrsWJ5ydQ7uLk4u3QvRzPREWpESe4ZjXoQcrAheIIr90LhDIvrlh7AEXRE44zKYNXVT+8miSVEKcRLSVYFYDst4xX59TfGPP944RRmsp7iHIBFPdIRi2ocwtKc3b3skDZPYNIixmlGURKaQGuA+kK/Ohny1wjXU6anjHIoh3SAsE4HwK0iUiP9HN0uEeTLH0DnBk0zG65eL1xnfrMSTg8NPGrfjiKG4KDaa+BLiftcSXwD2cOL/FJZkM7zInkS+4mjX5a3uJozH4EqO9thtVlgYYKXL3EIHjIi0+if86cHRn1lfAiQmeUzJCNmOIzroASUZXWwablo5RJDO6LGfY394GDtyKFZXYIQB3XhQF5fg+cLaNGVTA7SJwVeDBJr8F5/ecxLNafvWuuhm37IGgjbrKOWmBQ/+SQr1WEKrT+VdfARwkqdejlMBtEjkOR1UV6vrkReEea6QwhE5cVNIBfdI9nFdzWeAoADeR7n+gD9sAN6Zce/cFwJG/oa+AE5URzTA/Qqfthfl51/iPfE3b+uxIBzrwdv7xPnCQL9J6HOMQQ8v+S45qu+8tcENL4uNRPYHzJxGPcxdlaazvyXa9ivPoJHVRM3r7EjhwtkCRbsr9rwScI+SI/P4C4NQL4DCRQgIOJe7Ioi7JpoLZEGPUOTNwM5QdDayc5ioCh3oRSJ9WgWIxJaYuca7LlwDXKIMqGUuSOLo5nPlTp9YAFWc7oS+Y+a936grSBZbpZn8HuAXDURukhK4tcHNcl/+twPnsqJ7ECNrUv+jkyna1YpZuxBbRpV0ozapKgpB1HN0yDvsQJG5eUmz0C4Bzr4H7uydxj0zFReDIz/Wi74fysJc+mXtRPZXY30XI9RKBC8f6IVnVeFve/0PAqZYvCpd85hK2U2mgIlk50i4rOciItVnW78uCvYScUJYsAmcjcE8BuGicvgQ4JwGnbFkb1tiPwMfRbcieWh7Pys5OziTRn4uKyal8VbPueSMsjnlcZr0H3BqyqZXkxyV35BPADW0OnQScyq1qI3FIJNsst1uVJxXLTpygvSB2Wnm01rlbKRS6yXPqA2f7wP3X54Ebhzp9QwbuPBiSO6KnnC99HOmmAL4SpbuTD9ze9Iu4bkw7dnfi4lKN7R8J3Hkw6OZQA1fuf1pBiH5BdPTnamT+s7SM2+7VvYyCsT2sfxpwKE5ZBr99tJx4CLvHNyQuF9NXMHvRq7+sRKQ3GZmYj+zcnVwvfeaI/6HAaVxdzq8DcC0Bv2Rfs6mMUTIqdL3qpP00boWF7NLl+Ro57Fzh/2jg8C1FTaESk/iyeoPz2gDO6tNweYccaX8uTmz5cZE/neeOPOwfDByOoTIi4xCyH02eSeGWs19HKCfhRDc520pgJY+Yi6Gvvbmyus4t7wL3123ghveBozS2vMEh+r8tDW6LNGZdJlXqXmolpepauX2beSF1uKPFxePPAg6PYVG6ZyWZzJKevLufri9lF3IAF4s0OKHgsgmD+nOBa8z+PxtVgqbBZyXlZnor27/OXgF32e9nSvhFzcOsivr1Pwk4zv87LjMN6OaUuRNmeAc4+HDtj4GwHSFQuXAxXSdHanbql/8jgQvpG8Ub/nKVhYH7lgolFXZXSpm3krDLZP8iUrZR0sNVLivmYNnfBdzaBy51Orjk1s8MYLoxGfNjrM1CqHbqpNZJ1mFLI3rVLX6YztyMqm9ZFXNA3kEAzl1d8gsNoqQUiHK/80EoT2Gt6pJ9tXc64yORvs8a/U3Zg8tOxVwIocWk5bJqTlTanXmKVoKA2/MmUm0KCGQ1Wc53FQ4bFvEC8iJwS3mJnCRWPtTnH7aQuFChCM4vLWINJbnVUaQSHnsyTilKg4CaVB89DJyoK/HACov6bV6Mj8Qnl/WqYKjFtNhxKSVOteRDCMigQEhLdx4vk4dwjqNA8cTayxIoqJhqxsD5SH1Q1gUVxC+meNRFU3NMiDoU505HQJFUMRiBh9lhKTbUBgnq76T+Y3qdCy13Uwte6gIgIDdWR9WIcQXO1nPC0mNyYyuqlE3l88IkMQWtrN8j/icUSwFMP0Lf4NCtZKj0DZUrcAbrsmRCxWnhJmRuYBm7W+UEZ3ifz+tVuZRZp/rZUPTu2jIQ3Jrs7iCER3Hwn3R9lnCP9c5WCtvBa+fYLQ9Le7JnfSMwyY7S7UO+fdUhp1ZU7Pxi9wIWk/NVztg/a2oVvadXOlQ0Q83KknSo7FUhNbm2qmuR7DqPsjzvTggwBd8+P2VlkciC/jWDJwCnIb0Rs3ajkgFSZ+YihQsPKtdQpEVDyVTZEZHkNClZy6UzHfPgrNqiz6s7IXxTBiSoJMkX2UBzJ5XLyamstOurEllnPDFDqkwVnHodaj+jeUJFPHC3gRulIqgnHDWmaA9h6HhgTuAk8xXqmUNaiJVK8bgO25BLN5Z31eLmIHqQUecMg0wywGuLWOkWEvPYHRNzAjWfqeBKUn8LNgH6VpHv6lS3KEqf2pmDWPJ1TFNFiVKPXsO2kK0EKywqIYBgzSRu83K4grZvfsr3mdCGQPQTWccSd9XJIKahBxa5nSyYme/Uw1Fhjg2tJV4VFvbygtL0seR56WV6aTbyVe2NK9JHuvn6LHXdXP6pAxxn5j1Vf97hMHCeLTqFz3tlhBRNtWs/yQhWW97Ydne1NnOVAkFTzA8ylZWWTTLM1On0gUe9tyeYxN6bFTlbv8TkhTMfgPcPBegmvcG3Dn+JWxXEA7fgh/xu1IZiokRZtzaPfdp96xUZ4zycmN0Y/Clz9UE0vJ2yV/ZWneK3vJh+dVD9VaVbKsfMRE6eIx2Y4XWyUlmXadtqsFFU4ujPyBaAiyDkciZmC20kGcVPPw0o+XW3zt1lhWjUx9XbMZzi2vKXQczKv4Eb8wY5o9+mL/8QLmYTeVyrXGaAuGGzNjH1Me2NHLNE1KH/yU52ob2V9SucAbiLmr0sOTkGtK1YFxVxe4fHI4L1ECo05vYOMHPLKCPcD1IjDUHh5AERxe1wdOu6/ww37Lu8NzMAzpp+eetJSeHv5qSSDtzcUSpXfr7D47VZiaFstEaH9KyDa7hwccmb3igz1y9m2d2WLssVtnxlczb6kPoubtAwxaK7J0VimAKVOrxuVA7WlJwNwxvtOzRxEy1yQKRWW0lnMRZQ1oWn45RaTNlG/wd5izlBVtVx8lBppmzNYvLFVGxLxS1DnPvlhjFdYfmtmQOgev1aq1wuJqDO5hE82tT7chr9hzHSL8VY6woAwo0r/ZJWsfazQITD7IVAjnXrI1sSqjo0vKGWhh7jrqk93MRsyBzu7k2PHbxjLNRVjRuoMSlw/s6Lc/0fIMpbHaErlLqUsS/+DDFs7BwrtB7RrO47+5JRgqHHlM1rXk/6pnzNBgOge70WqC/MuUDSRDZ+cs66oWUMXFkbTUmgQAzjtXsOqPF113HXgdihrlPMsRZCz+X5VJSd9dbjrrF55z+du7OoBi5+picMz3YhizXtKgkkbe1+tB3oWHDmQZDo1BtAFy3BYpvlMHnifaGu+uffTqXwsA6u6uIDBTQT60Nk5UEyS/WstB1+23r9nDOhJ4lHP4p/LAz762KaJnLCjhrIMn5nnFCTe3H5C2xrkB2cRfUTd3iWeZXCkbDhi6gtnrgzTDRwV6x1ywplp7DnqXlmUrqpQQTV6FI0wBLBzTRj6uyK55CHuOqEnZposYbFXBEeCsdaQ/tV7msaY2cM3RiKk+yLVtsL97yssGGmgbd7Ec46djY0PP+1p2doJkVlPLoizBquEBJeQVK3rGUvkIEMHZvT9D3rqv5ne2xBujZqDkjIXy7tYOs+BlWikPig3ULIfAyCoNTtqfcQNxeZXsF2kDDu3PM1KyXeU9zx4E6qXmrGCxNDJtv0O4Vj950lz1Gl3F7WVRvmbvhNQtvQwUrujd+lJufwjp8vO/Yq7va6IG++4lF/0WA6dbhV1+3PQ92IXYt4BIQZj7PTMbYxPrnbvS7KyhNQpT3aFTimvmhiEH8Gc5eraQ+nrprmv/dzo7A02rkXXZHPZFDP7YhfNK8G4I5mzRu06N3rZv0uJbw/Hu93cj+KG/ju3v1VgmKAd5vhY0tv+6Jluuv+0NphOwp06/cA34oEe/v51vS2HNu+30y9ZMQ+s3v2cuOVy4ArDPVbeD4+3+H/Doj2s6v+0l8C+BfOf91kfpc0J3RcsF85VfvuMfXu078sqtbcruTYfMkPcSS0D1m5f+0Pk9jr8bZ9P+oJfPrnldaiH3u+AWp/Rx4fj8f/AXdxB76OkE/OAAAAAElFTkSuQmCC" alt="Midas">
+    <div class="trayecto" aria-hidden="true">
+      <span class="linea"></span>
+      <span class="papel"></span><span class="papel p2"></span>
+      <span class="flecha"></span>
+    </div>
+    <span class="sello" id="selloCabecera" title="Pérez Torres &amp; Asociados"><svg class="pt-emblema" viewBox="0 0 300.1 237.5" aria-hidden="true"><path fill="#0D5DA8" d="M108.5 237.5C59.6 237.5 23.6 221.1 9.8 192.6C0.7 173.7 2.7 154.5 15.8 135.3C10.3 129 5.9 121.4 2.2 112.4C2.2 112.3 2.1 112.1 2.1 112C0 105.2 3.7 98 10.4 95.8C11.6 95.4 12.9 95.2 14.3 95.2C19.8 95.2 24.6 98.7 26.4 104C28.1 108.6 30.2 112.5 32.7 116.1C48.1 101.7 69.7 87.7 96.8 74.4C98.7 73.5 100.5 73.1 102.3 73.1C107.3 73.1 111.9 76.1 113.9 80.6C115.4 83.6 115.5 87 114.3 90.2C113.1 93.5 110.8 96 107.7 97.5C91.1 105.3 68.6 117.4 51.6 131.9C66.1 139.2 83.8 141 96.5 141.7C100.3 141.9 104.2 142 108.2 142C163.8 142 227.3 122.6 265.9 93.6L271.3 89.6C272.3 88.8 273.4 88.5 274.6 88.5C275.9 88.5 277.3 89 278.3 90C280.2 91.8 280.6 94.8 279.1 97C278.3 98.1 274.2 104.2 269.2 108.8C231.2 143.7 152.8 164.6 98.9 164.6C90.4 164.6 82.4 164.1 75.2 163.1C58.3 160.9 45.1 156.9 34.2 150.6C25.4 164 25.3 176.4 33.8 188.3C51.5 213.1 89.9 216.8 111.2 216.8C128.7 216.8 146.9 214.5 162.5 210.3C210.5 197.3 241.8 173.7 276.6 139.7L284.5 132.1C285.6 131.1 286.9 130.6 288.3 130.6C289.5 130.6 290.8 131 291.8 131.9C293.9 133.7 294.3 136.8 292.7 139.1C260.8 185.6 208 220.7 151.6 233C138.2 236 123.3 237.5 108.5 237.5"/><path fill="#E30613" d="M158.1 198.3C170.7 190.1 180.6 178.2 188.2 165.3C190.4 161.6 192.3 157.8 193.9 154C193.1 154.2 192.3 154.5 191.5 154.7C184.4 156.9 177.2 158.9 169.9 160.6C169.2 161.6 168.4 162.7 167.7 163.7C166.5 165.2 165.3 166.7 164 168.1C163.4 168.9 162.7 169.7 162 170.4C161.8 170.6 161.6 170.8 161.5 171C159.2 173.1 157 175.2 154.5 177.1C153.1 178.2 149.5 180.6 153.8 177.9C148.9 181 145.3 186.7 146.6 192.8C147.7 197.7 153.3 201.4 158.1 198.3"/><path fill="#E30613" d="M174.3 63C174.7 64.2 175.1 65.3 175.4 66.5C176.7 71 177.8 75.5 178.7 80.1C181.6 93.7 183.3 107.9 182.7 121.9C182.6 123.5 182.5 125 182.4 126.5C188.8 124.8 195.2 122.8 201.4 120.7C202.5 106.1 201.1 91.3 198.6 76.8C197 67.6 194.8 58.4 191.6 49.6C189.6 44.2 182.3 45.1 178.7 48.1C174.3 51.8 172.8 57.4 174.3 62.7C174.1 62.2 174 62 174.3 63"/><path fill="#DC2B1B" d="M13.4 77.5C15.6 79.3 18.7 79.1 20.7 77.2L28.4 69.5C60.7 40.7 123.3 19.8 177.4 19.8C204.3 19.8 241.1 24.9 263.9 49.6C272 58.4 274.8 66.8 272.3 75.2C271.1 79.3 268.8 83.3 265.5 87.1L268 85.3C269.7 84 271.7 83.2 274 83.1C274.2 83.1 274.4 83.1 274.6 83.1L274.6 83.1C280.6 83.1 285.4 87.9 285.4 93.9C285.4 96.3 284.7 98.5 283.4 100.3C282.7 101.2 282.2 102 281.8 102.7C281.2 103.6 280.7 104.3 280.2 105C288.4 96.3 294.1 86.9 296.2 76.8C300.1 57.2 289.7 38.8 265.4 21.9C244.7 7.6 216.3 0 183.3 0C132.2 0 72.2 18 35.1 46.2C28.5 51.2 20.5 58 12.4 70.3C10.8 72.6 11.3 75.7 13.4 77.5"/></svg></span>
+    <span class="pie-logo pie-origen">Archipiélago<br>Automecánica</span>
+    <span class="pie-logo pie-destino">Pérez Torres<br>&amp; Asociados</span>
+  </div>
+  <div class="franja">Envío de documentos a la asesoría</div>
+</header>
+<main>
+  <div id="estado"></div>
+
+  <!-- Alta: hasta que la asesoría active el aparato, no puede enviar -->
+  <section id="pantallaAlta" class="oculto">
+    <div class="tarjeta alta">
+      <div class="icono-alta" id="iconoAlta">📱</div>
+      <h2 id="tituloAlta">Activa este móvil</h2>
+      <p>Escribe tu nombre y pulsa el botón. La asesoría recibirá tu solicitud y lo activará.</p>
+      <label class="sr" for="nombreMovil">Tu nombre</label>
+      <input type="text" id="nombreMovil" maxlength="40" autocomplete="name" placeholder="Tu nombre">
+      <button id="btnAlta" class="enviar">Pedir la activación</button>
+    </div>
+  </section>
+  <section id="pantallaPendiente" class="oculto">
+    <div class="tarjeta alta">
+      <div class="icono-alta">⏳</div>
+      <h2>Pendiente de activación</h2>
+      <p id="textoPendiente"></p>
+      <button id="btnComprobar" class="enviar">Ya me han activado</button>
+    </div>
+  </section>
+
+  <!-- Barcelona, al abrir: confirmar el último taller usado -->
+  <section id="pantallaConfirmar" class="oculto">
+    <div class="pregunta">¿Sigues enviando como este taller?</div>
+    <div class="tarjeta confirmar-tarjeta">
+      <div class="etq">Último taller utilizado</div>
+      <div class="taller-grande" id="confNombre"></div>
+      <div class="serie" id="confSerie"></div>
+    </div>
+    <button id="btnSeguir" class="enviar">✔ Sí, seguir con este taller</button>
+    <div class="espacio"></div>
+    <button id="btnOtro" class="secundario">Cambiar de taller</button>
+  </section>
+
+  <!-- Elegir taller -->
+  <section id="pantallaElegir" class="oculto">
+    <div class="pregunta">Elige el taller</div>
+    <div id="listaTalleres"></div>
+    <div class="tarjeta">
+      <div class="serie" id="elegirSerie" style="margin-top:0"></div>
+    </div>
+    <button id="btnConfirmar" class="enviar" disabled>✔ Confirmar taller</button>
+    <div class="espacio"></div>
+    <button id="btnCancelarCambio" class="secundario oculto">Cancelar</button>
+  </section>
+
+  <!-- Pantalla principal: taller bloqueado + fotos -->
+  <section id="app" class="oculto">
+    <div class="tarjeta bloqueado">
+      <div class="fila">
+        <div>
+          <span class="etq" id="etqTaller">Taller confirmado</span>
+          <div class="taller-grande" id="tallerActual"></div>
+        </div>
+        <button id="btnCambiar" class="mini">Cambiar</button>
+      </div>
+      <div class="serie" id="serie"></div>
+    </div>
+
+    <div class="botones">
+      <label class="boton solo-movil" for="camara">📷 Hacer foto</label>
+      <label class="zona" id="zona" for="archivos">
+        <span class="grande">📎 Añadir archivos</span>
+        <small class="solo-movil">Fotos o PDF</small>
+        <small class="solo-pc">Fotos o PDF · arrástralos aquí o haz clic para buscarlos</small>
+      </label>
+      <input type="file" id="camara" accept="image/*" capture="environment">
+      <input type="file" id="archivos" accept="image/*,application/pdf,.pdf" multiple>
+    </div>
+
+    <div id="lista" class="oculto">
+      <div class="titulo-lista" id="tituloLista"></div>
+      <div id="items"></div>
+      <div class="como" id="enviarComo"></div>
+      <button id="btnEnviar" class="enviar">Enviar</button>
+      <div class="espacio"></div>
+      <button id="btnVaciar" class="secundario">Descartar todo</button>
+      <div class="espacio"></div>
+    </div>
+
+    <div class="pie">Se envía a <span id="destino">contabilidad</span><span id="lineaDesde" class="oculto"><br>Enviando como <b id="remitente"></b></span></div>
+  </section>
+
+  <div class="firma">
+    UN SERVICIO DE
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAccAAABGCAMAAACOua9JAAAAkFBMVEUAAADZKhoLW6YsAwNIBgbiBBKxIhWTHBGDGQ92Fg47BQXSBBFaAQe2Aw4WBghnEwxnAgiGAgoEKEpZEQqWAwwGNmR3AgkJSocKVJkDGjAIQnkGMluhHxOkAw0HPG4CFCXCBBACEB0EITwJRX5SEAqkIBTAJRcGLlUEIj8AAAAAAAAAAAAAAAAAAAAAAAAAAACrxIf8AAAAMHRSTlMA+/4xUv7Nq5iJQ+xmzSN3dJdxZ6mZhs/qSrmMu7mpOdstXMFfvt+CYAAAAAAAAADtTMffAAANkklEQVR42u1daWOjKhdWQQ0Yd2OSmq3tLPf//8KXnYOiSed22re9ng8dNYBwnrNDMkHw36QCfdqr20dfXVD6+Kg0PUlKGbE/m5L+PeY9WbqAv4KGj+MkSklbhkn7MOfTd3x5GIYPAFmeEtYwedOqeI8w3Ihrwi/Lv8S/Y8ToqTkW7PqZXzf86bW58Ov9xymEZGQSpg+z/v20lz7K3/StOPIVaRwZkuG0P2Lq2r4PjvtndW1x5DR8II4oJHql5KEOOAzTj9ZH2fCNOGKAowTyNMaZvMcSXgBYLo5BEx0+Csc0pGZZwaOa8Y7vx8Wj83wrjgXEMRCmFaofcW//nJqomMMxuHwYjqHGMX1QM/6mq1lykW/GMXBwHFtWZBb+r3G8BLM4PkcfFaka4/IgjqUIH74ejuIOrDBJ3svLD8d5HIP9x+lj+Ca7mggg8RfF0cybJO82s12wgOOH5R3G28M1L4RFp2AaMXxBHN/TpC3h+GFElLUpH2NTimXEgL4mjvQvz/LzcCyU+3+QS6GKGMhXw5F+iF//PByDjVht8lgI2nK+nD4j0vm3OJ7gXUE2JTlttHbSlqR88DKxuXFRbghoEvACX7rhxC/ejmNzGZrhadAFg+B6bC571vJ42R/2L0FxbHZPzNMWw/5w0E71OgzN7tX2YaPshmF3PB7nlvto8Cba4XEqxv0mW3XaotKp35GSpGQ0Mt2wlknaypIpZ6BmVZkmG7LZ4NG4CXtaFmMc2TBs8BS7QsbmQBH24djCtGMjZ58qNy/LdohuKI/hUuVuWtkyMWlKaxOY01txbA5PMiaKnpQ7bfas5S7YNccndlEceRXvEDTNcWdGeDoIvF4jE0ntOcLF3i8p2Po7tJFFSTxbtLTIj4p7hdQZoD8nxbMUIEkTEWoUUnJwamMPrLxXCUWkSNXHpHRwZMVTqjrZqSYbGbeVHhwJnHKi33DSj/jLRdkYKRxNk1Q1wSYiSJaM0QyOe1PyGaLD0TyMnnZXXiyIoqso4kUvjagriBGuB/6U0yG6uFWFfTObESYgXZ7XTdJariCnuNeqoWwYnNhACoNXUWPM9UhYMz3VfGqnk3Hqq8Q8RlbjUp0/EcfQEEI2wqYa3U3gYlPbVAxZtP4mbQncEH4jjvvoUNjr6KjrQJHSUmEnC6GQwpy+8NuDUUMFLGvxKh8cB5+KlULEiGEHWoxyTMUrdYpmqpMV+RBmNtQYN1C31iNht9AKFA+ab4AjAQWl0gypP6YbiGNaSHLigR++5Dn0l+zYB8LUAOOVvjHOYYZzgFX1g90ngU3Z7QVir9WRIyy6/GOqtYPHqBIVgery3EIkilMYNDguVq27NNpDHLvt8ETyX2etWrpLNG7ulFSTEBpBx7u36qlGwZ93gPgcgUGxvjj5i/c/3VDgTojnw5HjBeTooOG6RhYqhWPjgVt+UoiCfLQL5vaNEhMFuBrloxOGUUM5u2uB3XstwqknQJhaKQMTct5hQXWzHqKae7ZhvDhyL5IAavXoKXD2bpPS3SSgb8TxNXJ2PXYaVo4jbHeAPZnPPOwBXZXlfS1mQnOzDrkQVC6lmmZpo2QsdQPYUSigSw2+AvsCjqUjDUTj2LpCQjWs06jbi6N/u8YxIPM7Ou29zNmHo2svubdTO81THI9TrQ1GIhBdrt7pq6tfComl2hwpHWgAAMIw/yrHCgiQKW1EegdHw0VXGozbHHNZO04xpZTewzHx5qEOjrMRaXF3E9SD4zVyzeFV47qIY+TDMRBHDKL9dTovGKdyMSfB3SjH8OjkaoWRVTriH5K4EuAe53Ek2lCOdo4NjuEUx9BEkqwRXcYxvK+Psz4wuVuQ9OB49OD49Ic4sjw08mh8Czgl/MYijPg00hq4piINTfqCR9ZH4bjxscfFsWWVEgRwTN+CY/BDClN7Tx/DP9TH8v7O6wyOlz/RR/+Wl7Ct0XV+j124yHK5RD4qHjio40RnI+PYXOGY+qQZ4MiqYtzBoT/VR21bjfGexRHd94/UdwLmfmlwxj8+BfAYyIP+cW4L+mmCcTqO4Bf3dcKJfQqnUYAOaMb+kcCc34ejiVeQ3z+aOOc04x+n9QIvjsQbqjg4+pssF3IWcNy78eqg1WkRRw7WuIp6BSMs4IiW96PIZloFMoUXOwKZjVfxjLvCOoRInRLBaHYGx9LVFqRGRWBesA7g06rQh9HmThNHDNESjsP4/I5jB/damxZxbEZa7GxY752EdKIh5WKSOzI1znkXEjgFmxGrdYjoG17PgJguJu/gFz/u5o86OyGFfRuaPeuohAy4DzLFUag8eMVG24vUVu+DhbOsu0lZDjjIZ4PqcYSjq4EH95bLxq6xCjk5PQpd0M8FD1CGnsBPoxXah0SxJXUQRzqgtBxEDo5W+UpY/rGz+WVuSkccNAKEWOEsrAsP/cfojJRhU89JR02MgON2IoSzRa/fvrPHrFRq9edi7O7LFMfGlQhblRV7VztTlhu/IoHhHVsSOLWN7p0+ToC4m0GAlURAk0pPQE+csprF0fo/mHBCWwedGdbpDwmtgoIJegJMCh7j1JtqwK1ynE5iHzJ7YlKmBf9MgdzbKKcBkWczH9dyy3p4UdeD7DBo53n0OAsleLjUhVMUTAsCk0O7KARs0kygYLsusZwuYcRXwO91mNAW64mI8/xYnnop4V4TELkUxqSJ5m2qP8RqhywMvZGO+spA2rZsH1TyWW6IoEmTsiU/T24qhWiZzMWDx30URd4dj0u0LyQ4+yOIW+0mFt+mGnU88if7oWmG/aCBH+QgjdfrpxgVWKUcsirSloln5WScdwg2yQBVlsQSmMbIRy3MzAvtnAoiPB/6ZWQhlVUCSkREg1uNrhwl/SnPESPjhzXopTWnxBT+2TAbS8RT8BeWR1V/Wt0Qe5rIZ+XGJV+V82XYWRrvSBTD62X4fblo3J4Ht+Fv3bFwzhAcDqzMulNR0pGfB2iGy+V59jyqFUZ0mp4PMEwxW/dwTWzHH4vzABvnuz6ISTsZb9mzXSXBHnlKwIzL735wH0V46xZ4K+az+TBI+nLrl9r0xF4I8l3M8eBHBD7vq2OfTIhSNHrw/8iL/yw+K6200korrbTSSiuttNJKK6200korrbTSSiuttNJKK6200korrbTSSiuttNJKK3FCWbUy4RvAeFth/A7Uryz4LMKdvaZ93Ykf6toqUqdt+76zCFV93etTuBVrU1X6jDbiXczNef6VenjxTttFfILkOJV6t7jWN6Ou7Lava9s7N+twO4lZ6s/O1Dfbr095bLWJsZ7m6ikuCpzX0udRu/z+zBl90yB1cY/wOcPaO8aGMed4/sh1FXdFgXr5Zhxn5oMsQ2ochDo5KmLPUJWdna6V7NoxGcRnO6oBi8Y32KmLjbDiuLa+PP4+MAY3s3okOC/vaolCr7klvrHAr5XMZzfNFq4ZeVZMhCKP540sksxUHM3MDPosB+MoScgyyP5CQtLLYfjfrR61znIrEPxyq6eALcLVLfOJ8Nc3q9isHoNl1UCbMgvIVj/G8Rng2MfbMWcovt3u4ag1N9Os7XKIo8JOfhrr0axqBZWLQw0mLRcV51DaZKPKKuF3wrG2kAGpdXG8eS5vsoHkUK15YzlTM3DRYzh2tXrxluY3MA6SkCkccx+OWyiRFFkToHA8j3FEWzDA98LRrj6zyZ/Ecauuc/3LCZYHtewlOWRUGuLoguXBUb+2K5RCdsxAg3G2kvviw95okZiC7FpkMFtlz63NFDOqYzrGsefq/w1x3FKwepzF2VbDlJ/PmbGWCj8QJGD5iD3B1a2ecIZ/0T3P5nHMzmdtQ4VJ4G9ica+D461T0oVxlxtjKLpmdsLYSg5TUGREkneiwRjHDt58IxzPlNJOi21QdBoxoY9YS/uW8QtZ8FwcaW4NqOFMhymtZ8NBoY9FZwEQ9vocQBzrbqshodvYJjHivZ1JbmItWtuesna1cQC0gpNVY9GaUhzn3w7H4lxVVQ8MIIvFt9auWhw6EWcgmyJspU/jHELWaxrO5GzcKusW7Sq2OHLIeS6n+0MOc7vaWU8o0AEZp04e+EpsMMrt6tnIkcGx5o2M3H0fHHuhidAAKhdYj4MUueabeVzHheFQbzys5ozMr7vskTgHcd1kfD8H8zgGJqSFcY7CSOYgnYx8sMURmU4GxzPo8Z1wzAOweskCldopwBjOCMkHgWNYsxrmj2MJz8fh/hjHzn47G1VieFFImsURG8sKusofVZGo9Nj5VMQ5xrLqiShH4WSp3+E74vQMeVMLrkpnqUO9WuoLW7Nkic4U6xzmKkbyFWeQ+jTOl3GsZW1NPLkFSzgyy1qpOsDZVHKlh5YlIJ2wZDBBOqtOOqNSRalOiZ2e7Vev7eP8ppJAsc6K3aF8q7xOjjGLRPkd/1DjxkKenhsxZRdRLnOSbXzDslvFf60kl7ylWexlEarjrMJ4K4pDOBchZ8daFqy/ECY1jnLEUnRucV3YrvVNCBP74QzxYvZ4W8j5dHI+Mo7NhLKyaEjMsopFYRh18pYvcotxn311faQIUfgvrnplCJEgKv8vZ1T1Ffh9Ntz3WzCC7Cr/4QMh0duM6/tpFzM6si9H6jkF48j/81oPghDSXfVvepgJI9VBfKgGCkwnNctCfqgb6bHQX4fxfy+CnD9mijjQAAAAAElFTkSuQmCC" alt="Pérez Torres &amp; Asociados · Asesoría empresarial">
+  </div>
+</main>
+
+<div id="visor" class="oculto"><img id="visorImg" alt="Foto"></div>
+
+<div id="soltar" class="oculto" aria-hidden="true">
+  <div class="soltar-caja">
+    <div class="soltar-icono">📥</div>
+    <div class="soltar-titulo">Suelta aquí los archivos</div>
+    <div class="soltar-texto" id="soltarTexto"></div>
+  </div>
+</div>
+
+<div id="exito" class="oculto" role="status" aria-live="polite">
+  <div class="exito-caja">
+    <div class="exito-ruta">
+      <img id="exitoMidas" class="logo-midas" alt="Midas">
+      <div class="trayecto exito-vuelo" aria-hidden="true">
+        <span class="linea"></span>
+        <span class="papel"></span><span class="papel p2"></span><span class="papel p3"></span>
+      </div>
+      <span class="sello grande" id="exitoSello"><span class="check">✔</span></span>
+    </div>
+    <div class="exito-titulo">¡Enviado a la asesoría!</div>
+    <div class="exito-texto" id="exitoTexto"></div>
+    <div class="exito-toca">Toca para continuar</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var MAX_LADO = 2400;     // píxeles del lado mayor tras comprimir
+  var CALIDAD = 0.85;      // calidad JPEG
+  var MAX_EN_LISTA = 30;   // documentos como máximo en una tanda
+  var CLAVE_LOCAL = 'archipielago-barcelona.taller';
+  var CLAVE_MOVIL = 'archipielago-barcelona.movil';
+
+  var clave = '';
+  var cfg = null;
+  var dispositivo = '';    // identificador de este móvil u ordenador (la asesoría lo activa en su hoja)
+  var tallerSel = null;    // taller confirmado (bloqueado)
+  var candidato = null;    // taller propuesto en la pantalla de confirmar
+  var elegido = null;      // taller marcado en la pantalla de elegir
+  var alCancelar = null;   // a dónde volver si se cancela el cambio
+  var fotos = [];          // { id, uid, tipo: 'jpg' | 'pdf', dataUrl, nombre, huella, base64, fecha, paginas, grupo, pagina }
+  var siguienteId = 1;
+  var grupos = {};         // PDF separados por páginas: grupo -> documento original (para poder volver a unirlo)
+  var siguienteGrupo = 1;
+
+  // Lector de PDF (pdf-lib) para contar y separar páginas. Solo se descarga si se añade un PDF.
+  // Se prueba en tres sitios; la huella (integrity) garantiza que el archivo es el esperado.
+  var PDFLIB_URLS = [
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',
+    'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
+    'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'
+  ];
+  var PDFLIB_SRI = 'sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI';
+  var cargaPdfLib = null;
+  var ocupado = false;
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  // En el PC (ratón, sin pantalla táctil) no se muestra "Hacer foto" y el recuadro invita a arrastrar.
+  var esPc = false;
+  try {
+    esPc = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(any-pointer: coarse)').matches;
+  } catch (e) {}
+  if (esPc) document.documentElement.classList.add('pc');
+
+  function estado(tipo, texto) {
+    var e = $('estado');
+    e.className = tipo || '';
+    e.textContent = texto || '';
+  }
+
+  function hoy() {
+    var d = new Date();
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  // Llama al servidor de Google (doPost de Codigo.gs) sin cookies ni cuenta de Google.
+  function llamar(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return fetch(window.API_URL, {
+      method: 'POST',
+      credentials: 'omit',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, args: args }),
+    }).catch(function () {
+      throw new Error('Sin conexión con la asesoría. Comprueba internet y vuelve a intentarlo.');
+    }).then(function (resp) {
+      if (!resp.ok) throw new Error('Google no responde ahora mismo (' + resp.status + '). Vuelve a intentarlo en un momento.');
+      return resp.text();
+    }).then(function (texto) {
+      var res;
+      try { res = JSON.parse(texto); } catch (e) { throw new Error('Respuesta no válida de Google. Vuelve a intentarlo.'); }
+      if (!res || !res.ok) throw new Error((res && res.error) || 'Respuesta no válida de Google.');
+      return res.r;
+    });
+  }
+
+  // Identifica el documento: si se reintenta un envío que ya salió, el servidor no lo repite.
+  function nuevoUid() {
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+  }
+
+  function mensajeError(err) {
+    return err && err.message ? err.message : String(err);
+  }
+
+  function buscarTaller(codigo) {
+    if (!codigo) return null;
+    return cfg.talleres.filter(function (t) { return t.codigo === codigo; })[0] || null;
+  }
+
+  function etiqueta(t) { return t.codigo + ' · ' + t.nombre; }
+
+  function ejemploNombre(t) {
+    var n = new Array(cfg.cifras).join('0') + '1';
+    return t.codigo + '_' + t.archivo + '_' + n + '_' + hoy() + '.jpg';
+  }
+
+  function textoNombre(t) {
+    return 'Los archivos se llamarán: <b>' + ejemploNombre(t) + '</b> (o .pdf)<br>El número lo pone el sistema al enviar.';
+  }
+
+  function guardarTaller(c) {
+    try { localStorage.setItem(CLAVE_LOCAL, c); } catch (e) {}
+  }
+  function leerTaller() {
+    try { return localStorage.getItem(CLAVE_LOCAL); } catch (e) { return null; }
+  }
+
+  function mostrar(id) {
+    ['pantallaAlta', 'pantallaPendiente', 'pantallaConfirmar', 'pantallaElegir', 'app'].forEach(function (x) {
+      $(x).classList.toggle('oculto', x !== id);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- Confirmar / elegir taller ----------
+
+  function pedirConfirmacion(t) {
+    candidato = t;
+    $('confNombre').textContent = etiqueta(t);
+    $('confSerie').innerHTML = textoNombre(t);
+    estado('', '');
+    mostrar('pantallaConfirmar');
+  }
+
+  function abrirSelector(preseleccion, volver) {
+    elegido = preseleccion || null;
+    alCancelar = volver || null;
+    $('btnCancelarCambio').classList.toggle('oculto', !alCancelar);
+    pintarOpciones();
+    estado('', '');
+    mostrar('pantallaElegir');
+  }
+
+  function pintarOpciones() {
+    var cont = $('listaTalleres');
+    cont.innerHTML = '';
+    cfg.talleres.forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opcion' + (elegido && elegido.codigo === t.codigo ? ' sel' : '');
+      var cod = document.createElement('span'); cod.className = 'cod'; cod.textContent = t.codigo;
+      var nom = document.createElement('span'); nom.className = 'nom'; nom.textContent = t.nombre;
+      if (tallerSel && tallerSel.codigo === t.codigo) {
+        var act = document.createElement('span'); act.className = 'actual'; act.textContent = 'taller actual';
+        nom.appendChild(act);
+      }
+      var marca = document.createElement('span'); marca.className = 'marca';
+      marca.textContent = elegido && elegido.codigo === t.codigo ? '✔' : '';
+      b.appendChild(cod); b.appendChild(nom); b.appendChild(marca);
+      b.addEventListener('click', function () { elegido = t; pintarOpciones(); });
+      cont.appendChild(b);
+    });
+    $('btnConfirmar').disabled = !elegido;
+    $('btnConfirmar').textContent = elegido ? '✔ Confirmar ' + etiqueta(elegido) : '✔ Confirmar taller';
+    $('elegirSerie').innerHTML = elegido ? textoNombre(elegido) : 'Toca el taller desde el que vas a enviar.';
+  }
+
+  function fijarTaller(t) {
+    tallerSel = t;
+    guardarTaller(t.codigo);
+    $('tallerActual').textContent = (unico() ? '' : '🔒 ') + etiqueta(t);
+    $('serie').innerHTML = textoNombre(t);
+    pintarLista();
+    mostrar('app');
+    if (unico()) { estado('', ''); return; }
+    estado('ok', '✔ Taller confirmado: ' + etiqueta(t) + '.\nPuedes enviar todos los documentos que quieras.');
+  }
+
+  function pedirCambio() {
+    if (ocupado) return;
+    if (fotos.length) {
+      estado('error', 'Antes de cambiar de taller, envía o descarta ' +
+        (fotos.length === 1 ? 'el documento' : 'los ' + fotos.length + ' documentos') + ' de la lista.');
+      return;
+    }
+    abrirSelector(null, function () { mostrar('app'); estado('', ''); });
+  }
+
+  // ---------- Arranque ----------
+
+  // Chafiras y Cuesta-Taco tienen un solo taller: no se pregunta ni se puede cambiar.
+  function unico() { return cfg.talleres.length === 1; }
+
+  // Identificador de este aparato en esta app. Lo da la página instaladora o se crea aquí la primera vez.
+  function idMovil(params) {
+    var valido = /^[A-Za-z0-9_-]{16,64}$/;
+    var d = params.d || '';
+    if (!valido.test(d)) {
+      try { d = localStorage.getItem(CLAVE_MOVIL) || ''; } catch (e) { d = ''; }
+    }
+    if (!valido.test(d)) {
+      var b = new Uint8Array(18);
+      crypto.getRandomValues(b);
+      d = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    }
+    try { localStorage.setItem(CLAVE_MOVIL, d); } catch (e) {}
+    return d;
+  }
+
+  function iniciar(params) {
+    clave = params.k || '';
+    dispositivo = idMovil(params);
+    if (esPc) {
+      $('iconoAlta').textContent = '💻';
+      $('tituloAlta').textContent = 'Activa este ordenador';
+    }
+    estado('info', 'Cargando…');
+    llamar('getConfig', clave, dispositivo).then(function (c) {
+      if (!c || !c.ok) {
+        estado('error', 'Enlace no válido. Pide el enlace correcto a la asesoría.');
+        return;
+      }
+      estado('', '');
+      aplicar(c);
+    }).catch(function (err) {
+      estado('error', 'No se pudo conectar: ' + mensajeError(err));
+    });
+  }
+
+  function aplicar(c) {
+    cfg = c;
+    if (cfg.nombreApp) { $('nombreApp').textContent = cfg.nombreApp; document.title = cfg.nombreApp; }
+    $('btnCambiar').classList.toggle('oculto', unico());
+    $('etqTaller').textContent = unico() ? 'Taller' : 'Taller confirmado';
+    mostrarAcceso(cfg.acceso);
+  }
+
+  // ---------- Activación del aparato ----------
+
+  function mostrarAcceso(a) {
+    var e = a && a.estado;
+    if (e === 'activo') {
+      cfg.remitente = a.nombre;
+      if (cfg.destino) $('destino').textContent = cfg.destino;
+      if (a.nombre) {
+        $('remitente').textContent = a.nombre;
+        $('lineaDesde').classList.remove('oculto');
+      }
+      entrar();
+    } else if (e === 'pendiente') {
+      $('textoPendiente').textContent = (a.nombre ? a.nombre + ', la' : 'La') +
+        ' asesoría ya tiene tu solicitud. Cuando te active, pulsa el botón.';
+      mostrar('pantallaPendiente');
+    } else {
+      mostrar('pantallaAlta');
+    }
+  }
+
+  function entrar() {
+    if (unico()) { fijarTaller(cfg.talleres[0]); return; }
+    var guardado = buscarTaller(leerTaller());
+    if (guardado) pedirConfirmacion(guardado);
+    else abrirSelector(null, null);
+  }
+
+  function pedirAlta() {
+    var nombre = $('nombreMovil').value.replace(/\s+/g, ' ').trim();
+    if (nombre.length < 2) {
+      estado('error', 'Escribe tu nombre para pedir la activación.');
+      $('nombreMovil').focus();
+      return;
+    }
+    $('btnAlta').disabled = true;
+    estado('info', 'Enviando la solicitud…');
+    llamar('registrarMovil', clave, dispositivo, nombre).then(function (a) {
+      if (a.estado === 'activo') { comprobarAlta(); return; }
+      estado('ok', '✔ Solicitud enviada a la asesoría.');
+      mostrarAcceso(a);
+    }).catch(function (err) {
+      estado('error', mensajeError(err));
+    }).then(function () {
+      $('btnAlta').disabled = false;
+    });
+  }
+
+  function comprobarAlta() {
+    $('btnComprobar').disabled = true;
+    estado('info', 'Comprobando…');
+    llamar('getConfig', clave, dispositivo).then(function (c) {
+      if (!c || !c.ok) { estado('error', 'Enlace no válido. Pide el enlace correcto a la asesoría.'); return; }
+      var activo = c.acceso && c.acceso.estado === 'activo';
+      estado('', '');
+      aplicar(c);
+      if (!activo) estado('error', 'Todavía no está activado. Si tarda, avisa a la asesoría.');
+      else if (unico()) estado('ok', '✔ Activado. Ya puedes enviar documentos.');
+    }).catch(function (err) {
+      estado('error', mensajeError(err));
+    }).then(function () {
+      $('btnComprobar').disabled = false;
+    });
+  }
+
+  // ---------- Fotos ----------
+
+  function comprimir(file) {
+    return new Promise(function (ok, ko) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var f = Math.min(1, MAX_LADO / Math.max(w, h));
+        w = Math.round(w * f); h = Math.round(h * f);
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL('image/jpeg', CALIDAD));
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        var nombre = file.name || '';
+        ko(new Error('No se pudo abrir la imagen "' + nombre + '"' +
+          (/\.hei[cf]$/i.test(nombre) ? ' (formato HEIC del iPhone: guárdala como JPG o envíala desde el móvil)' : '') + '.'));
+      };
+      img.src = url;
+    });
+  }
+
+  function esPdf(file) {
+    return file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+  }
+
+  function esImagen(file) {
+    return /^image\//.test(file.type || '') || /\.(jpe?g|png|gif|webp|bmp|heic|heif|tiff?)$/i.test(file.name || '');
+  }
+
+  // Para no añadir dos veces el mismo archivo (sobre todo al arrastrar en el PC).
+  function huella(file) {
+    return (file.name || '') + '|' + file.size + '|' + (file.lastModified || '');
+  }
+
+  // Los PDF se envían tal cual (sin comprimir).
+  function leerPdf(file) {
+    return new Promise(function (ok, ko) {
+      var nombre = file.name || 'documento.pdf';
+      var max = cfg.maxBytesArchivo || 8 * 1024 * 1024;
+      if (file.size > max) {
+        ko(new Error('El PDF "' + nombre + '" ocupa más de ' + Math.round(max / 1048576) + ' MB.'));
+        return;
+      }
+      var lector = new FileReader();
+      lector.onload = function () {
+        var base64 = String(lector.result).split(',')[1] || '';
+        var inicio = '';
+        try { inicio = atob(base64.slice(0, 1368)); } catch (e) {}
+        if (inicio.indexOf('%PDF') < 0) { ko(new Error('"' + nombre + '" no es un PDF válido.')); return; }
+        ok({ nombre: nombre, base64: base64 });
+      };
+      lector.onerror = function () { ko(new Error('No se pudo leer el PDF "' + nombre + '".')); };
+      lector.readAsDataURL(file);
+    });
+  }
+
+  function pdfLib() {
+    if (window.PDFLib) return Promise.resolve(window.PDFLib);
+    if (cargaPdfLib) return cargaPdfLib;
+    cargaPdfLib = new Promise(function (ok, ko) {
+      var i = 0;
+      (function probar() {
+        if (i >= PDFLIB_URLS.length) {
+          cargaPdfLib = null;
+          ko(new Error('No se ha podido cargar el lector de PDF. Comprueba la conexión.'));
+          return;
+        }
+        var sc = document.createElement('script');
+        sc.src = PDFLIB_URLS[i++];
+        sc.integrity = PDFLIB_SRI;
+        sc.crossOrigin = 'anonymous';
+        sc.onload = function () { if (window.PDFLib) ok(window.PDFLib); else probar(); };
+        sc.onerror = function () { sc.parentNode.removeChild(sc); probar(); };
+        document.head.appendChild(sc);
+      })();
+    });
+    return cargaPdfLib;
+  }
+
+  function esProtegido(err) { return /encrypt/i.test(mensajeError(err)); }
+
+  // Cuenta las páginas de un PDF de la lista para ofrecer la casilla de separarlo.
+  function contarPaginas(f) {
+    return pdfLib().then(function (L) {
+      // getPageCount va dentro de la cadena: si el PDF no tiene páginas legibles, también cae en el aviso.
+      return L.PDFDocument.load(f.base64, { updateMetadata: false }).then(function (doc) {
+        return doc.getPageCount();
+      }).then(function (n) {
+        f.paginas = n;
+      }, function (err) {
+        f.paginas = 0;
+        f.avisoPaginas = esProtegido(err)
+          ? 'PDF protegido: se enviará entero, no se puede separar por páginas.'
+          : 'No se ha podido leer el PDF por dentro: se enviará entero, sin separar.';
+      });
+    }, function () {
+      f.paginas = 0;
+      f.avisoPaginas = 'Ahora no se puede comprobar si tiene varias páginas (sin conexión). ' +
+        'Si hay que separarlo, quítalo y vuelve a añadirlo con conexión.';
+    }).then(function () {
+      if (fotos.indexOf(f) >= 0) pintarLista();
+    });
+  }
+
+  // Sustituye el PDF por un documento por página. Cada página saldrá con su propio número.
+  function separar(f) {
+    var n = f.paginas;
+    if (fotos.indexOf(f) < 0 || !(n > 1)) return;
+    if (fotos.length - 1 + n > MAX_EN_LISTA) {
+      estado('error', '"' + f.nombre + '" tiene ' + n + ' páginas y con los demás documentos de la lista ' +
+        'pasarían de ' + MAX_EN_LISTA + '. ' + (n > MAX_EN_LISTA
+          ? 'Como máximo se pueden separar PDF de ' + MAX_EN_LISTA + ' páginas.'
+          : 'Envía antes los otros documentos y vuelve a marcar la casilla.'));
+      pintarLista();
+      return;
+    }
+    var max = cfg.maxBytesArchivo || 8 * 1024 * 1024;
+    bloquear(true);
+    estado('info', 'Separando las ' + n + ' páginas de "' + f.nombre + '"…');
+    pdfLib().then(function (L) {
+      return L.PDFDocument.load(f.base64, { updateMetadata: false }).then(function (src) {
+        var paginas = [];
+        var paso = Promise.resolve();
+        src.getPageIndices().forEach(function (i) {
+          paso = paso.then(function () {
+            return L.PDFDocument.create().then(function (doc) {
+              return doc.copyPages(src, [i]).then(function (copia) {
+                doc.addPage(copia[0]);
+                return doc.saveAsBase64();
+              });
+            }).then(function (b64) {
+              if (Math.ceil(b64.length * 3 / 4) > max) {
+                throw new Error('la página ' + (i + 1) + ' ocupa más de ' + Math.round(max / 1048576) + ' MB.');
+              }
+              paginas.push(b64);
+            });
+          });
+        });
+        return paso.then(function () { return paginas; });
+      });
+    }).then(function (paginas) {
+      var g = siguienteGrupo++;
+      grupos[g] = f;
+      var nuevos = paginas.map(function (b64, i) {
+        return { id: siguienteId++, uid: nuevoUid(), tipo: 'pdf', nombre: f.nombre, huella: f.huella, base64: b64, fecha: f.fecha,
+          grupo: g, pagina: i + 1, paginas: paginas.length };
+      });
+      fotos.splice.apply(fotos, [fotos.indexOf(f), 1].concat(nuevos));
+      estado('ok', '"' + f.nombre + '" se ha separado en ' + paginas.length + ' documentos: cada página se enviará ' +
+        'como una factura distinta, con su propio número.\nRevisa la fecha de emisión de cada una.');
+    }).catch(function (err) {
+      estado('error', 'No se ha podido separar "' + f.nombre + '"' +
+        (esProtegido(err) ? ': el PDF está protegido.' : ': ' + mensajeError(err)) + '\nSe enviará entero.');
+    }).then(function () {
+      bloquear(false);
+      pintarLista();
+    });
+  }
+
+  // Deshace la separación: vuelve a poner el PDF entero donde estaba su primera página.
+  function unir(g) {
+    var original = grupos[g];
+    if (!original) return;
+    var primero = -1;
+    fotos.forEach(function (x, i) {
+      if (x.grupo === g && primero < 0) { primero = i; original.fecha = x.fecha; }
+    });
+    fotos = fotos.filter(function (x) { return x.grupo !== g; });
+    fotos.splice(primero < 0 ? fotos.length : primero, 0, original);
+    delete grupos[g];
+    estado('info', 'Se ha vuelto a unir "' + original.nombre + '": se enviará como un solo documento de ' +
+      original.paginas + ' páginas.');
+    pintarLista();
+  }
+
+  function textoPaginas(f) {
+    if (f.grupo) return ' · página ' + f.pagina + ' de ' + f.paginas;
+    if (f.tipo !== 'pdf') return '';
+    if (f.paginas === null) return ' · comprobando páginas…';
+    return f.paginas > 1 ? ' · ' + f.paginas + ' páginas' : '';
+  }
+
+  function casilla(marcada, texto, alCambiar) {
+    var l = document.createElement('label');
+    l.className = 'separar';
+    var c = document.createElement('input');
+    c.type = 'checkbox';
+    c.checked = marcada;
+    c.disabled = ocupado;
+    c.addEventListener('change', function () {
+      if (ocupado) { c.checked = marcada; return; }
+      alCambiar();
+    });
+    var t = document.createElement('span');
+    t.textContent = texto;
+    l.appendChild(c);
+    l.appendChild(t);
+    return l;
+  }
+
+  function opcionPaginas(f) {
+    if (f.tipo !== 'pdf') return null;
+    if (f.grupo) {
+      if (!grupos[f.grupo]) return null; // ya se envió alguna página: se quedan separadas
+      return casilla(true, 'Enviar cada página por separado', function () { unir(f.grupo); });
+    }
+    if (f.avisoPaginas) {
+      var a = document.createElement('div');
+      a.className = 'aviso-pag';
+      a.textContent = f.avisoPaginas;
+      return a;
+    }
+    if (f.paginas > 1) {
+      return casilla(false, 'Tiene varias facturas: enviar cada página por separado', function () { separar(f); });
+    }
+    return null;
+  }
+
+  function pintarLista() {
+    var cont = $('items');
+    cont.innerHTML = '';
+    fotos.forEach(function (f, i) {
+      var div = document.createElement('div');
+      div.className = 'item' + (f.grupo ? ' pagina' : '');
+
+      var img;
+      if (f.tipo === 'pdf') {
+        img = document.createElement('div');
+        img.className = 'pdf';
+        img.textContent = 'PDF';
+        if (f.grupo) {
+          var pag = document.createElement('small');
+          pag.textContent = 'pág. ' + f.pagina;
+          img.appendChild(pag);
+        }
+      } else {
+        img = document.createElement('img');
+        img.src = f.dataUrl;
+        img.alt = 'Foto ' + (i + 1);
+        img.addEventListener('click', function () { verFoto(f.dataUrl); });
+      }
+
+      var datos = document.createElement('div');
+      datos.className = 'datos';
+      var lab = document.createElement('label');
+      lab.textContent = (f.tipo === 'pdf' ? 'PDF ' : 'Foto ') + (i + 1) + ' · fecha de emisión';
+      lab.htmlFor = 'fecha_' + f.id;
+      var inp = document.createElement('input');
+      inp.type = 'date';
+      inp.id = 'fecha_' + f.id;
+      inp.value = f.fecha;
+      inp.max = hoy();
+      inp.addEventListener('change', function () { f.fecha = inp.value; });
+      datos.appendChild(lab);
+      datos.appendChild(inp);
+      if (f.nombre) {
+        var arch = document.createElement('div');
+        arch.className = 'archivo';
+        arch.textContent = f.nombre + textoPaginas(f);
+        datos.appendChild(arch);
+      }
+      var opcion = opcionPaginas(f);
+      if (opcion) datos.appendChild(opcion);
+
+      var quitar = document.createElement('button');
+      quitar.className = 'quitar';
+      quitar.textContent = '✕';
+      quitar.setAttribute('aria-label', 'Quitar documento ' + (i + 1));
+      quitar.addEventListener('click', function () {
+        if (ocupado) return;
+        fotos = fotos.filter(function (x) { return x.id !== f.id; });
+        pintarLista();
+      });
+
+      div.appendChild(img);
+      div.appendChild(datos);
+      div.appendChild(quitar);
+      cont.appendChild(div);
+    });
+
+    var n = fotos.length;
+    $('lista').classList.toggle('oculto', n === 0);
+    $('tituloLista').textContent = n === 1 ? '1 documento para enviar' : n + ' documentos para enviar';
+    $('btnEnviar').textContent = n === 1 ? 'Enviar 1 documento ➜' : 'Enviar ' + n + ' documentos ➜';
+    if (tallerSel) {
+      var como = $('enviarComo');
+      como.innerHTML = 'Se enviarán como <b>' + etiqueta(tallerSel) + '</b>';
+      if (cfg.remitente) {
+        var b = document.createElement('b');
+        b.textContent = cfg.remitente;
+        como.appendChild(document.createElement('br'));
+        como.appendChild(document.createTextNode('por '));
+        como.appendChild(b);
+      }
+    }
+  }
+
+  function verFoto(src) {
+    $('visorImg').src = src;
+    $('visor').classList.remove('oculto');
+  }
+
+  function alElegir(ev) {
+    var archivos = Array.prototype.slice.call(ev.target.files || []);
+    ev.target.value = '';
+    anadir(archivos, ev.target.id === 'camara');
+  }
+
+  // Añade a la lista fotos y PDF (elegidos con los botones o arrastrados en el PC).
+  function anadir(archivos, deCamara) {
+    if (!archivos.length || ocupado || !tallerSel) return;
+
+    var errores = [];
+    var vistas = fotos.map(function (f) { return f.huella; });
+    archivos = archivos.filter(function (file) {
+      var nombre = file.name || 'archivo';
+      if (!esPdf(file) && !esImagen(file)) {
+        errores.push('"' + nombre + '" no es una foto ni un PDF: no se ha añadido.');
+        return false;
+      }
+      var h = huella(file);
+      if (!deCamara && vistas.indexOf(h) >= 0) {
+        errores.push('"' + nombre + '" ya está en la lista.');
+        return false;
+      }
+      vistas.push(h);
+      return true;
+    });
+    if (!archivos.length) { estado('error', errores.join('\n')); return; }
+
+    var hueco = MAX_EN_LISTA - fotos.length;
+    var aviso = '';
+    if (archivos.length > hueco) {
+      archivos = archivos.slice(0, Math.max(0, hueco));
+      aviso = 'Solo se pueden preparar ' + MAX_EN_LISTA + ' documentos a la vez. Envía estos y añade el resto después.';
+    }
+    if (!archivos.length) { estado('error', errores.concat(aviso ? [aviso] : []).join('\n')); return; }
+
+    bloquear(true);
+    var hechas = 0;
+    var nuevosPdf = [];
+    var paso = Promise.resolve();
+    archivos.forEach(function (file) {
+      paso = paso.then(function () {
+        estado('info', 'Preparando documento ' + (hechas + 1) + ' de ' + archivos.length + '…');
+        var leer = esPdf(file)
+          ? leerPdf(file).then(function (p) {
+              var doc = { id: siguienteId++, uid: nuevoUid(), tipo: 'pdf', nombre: p.nombre, huella: huella(file), base64: p.base64,
+                fecha: hoy(), paginas: null };
+              fotos.push(doc);
+              nuevosPdf.push(doc);
+            })
+          : comprimir(file).then(function (dataUrl) {
+              fotos.push({ id: siguienteId++, uid: nuevoUid(), tipo: 'jpg', dataUrl: dataUrl, nombre: deCamara ? '' : (file.name || ''),
+                huella: huella(file), base64: dataUrl.split(',')[1], fecha: hoy() });
+            });
+        return leer.catch(function (err) {
+          errores.push(mensajeError(err));
+        }).then(function () { hechas++; });
+      });
+    });
+    paso.then(function () {
+      bloquear(false);
+      pintarLista();
+      if (errores.length || aviso) estado('error', errores.concat(aviso ? [aviso] : []).join('\n'));
+      else estado('', '');
+      // Las páginas se cuentan después, sin bloquear la app.
+      nuevosPdf.reduce(function (p, doc) {
+        return p.then(function () { return contarPaginas(doc); });
+      }, Promise.resolve());
+    });
+  }
+
+  function vaciar() {
+    if (ocupado) return;
+    fotos = [];
+    grupos = {};
+    pintarLista();
+    estado('', '');
+  }
+
+  // Reparte los documentos en correos que respeten los límites del servidor.
+  function hacerTandas(lista) {
+    var tandas = [], actual = [], bytes = 0;
+    lista.forEach(function (f) {
+      var tam = Math.ceil(f.base64.length * 3 / 4);
+      if (actual.length && (actual.length >= cfg.maxFotosCorreo || bytes + tam > cfg.maxBytesCorreo)) {
+        tandas.push(actual); actual = []; bytes = 0;
+      }
+      actual.push(f); bytes += tam;
+    });
+    if (actual.length) tandas.push(actual);
+    return tandas;
+  }
+
+  function bloquear(si) {
+    ocupado = si;
+    $('btnEnviar').disabled = si;
+    $('btnVaciar').disabled = si;
+    $('btnCambiar').disabled = si;
+  }
+
+  function enviar() {
+    if (ocupado || !fotos.length || !tallerSel) return;
+    var max = hoy();
+    for (var i = 0; i < fotos.length; i++) {
+      if (!fotos[i].fecha) { estado('error', 'Falta la fecha de emisión del documento ' + (i + 1) + '.'); return; }
+      if (fotos[i].fecha > max) { estado('error', 'La fecha del documento ' + (i + 1) + ' no puede ser futura.'); return; }
+    }
+
+    var codigo = tallerSel.codigo;
+    var tandas = hacerTandas(fotos.slice());
+    var enviados = [];
+    bloquear(true);
+    $('btnEnviar').textContent = 'Enviando a la asesoría…';
+    $('cabecera').classList.add('enviando');
+
+    var paso = Promise.resolve();
+    tandas.forEach(function (tanda, i) {
+      paso = paso.then(function () {
+        estado('info', tandas.length > 1 ? 'Enviando correo ' + (i + 1) + ' de ' + tandas.length + '…' : 'Enviando…');
+        var datos = tanda.map(function (f) { return { id: f.uid, fecha: f.fecha, tipo: f.tipo, base64: f.base64 }; });
+        return llamar('enviarDocumentos', clave, dispositivo, codigo, datos).then(function (r) {
+          enviados = enviados.concat(r.nombres);
+          var ids = tanda.map(function (f) { return f.id; });
+          fotos = fotos.filter(function (f) { return ids.indexOf(f.id) < 0; });
+          // Si ya salió alguna página de un PDF separado, ese PDF no se puede volver a unir (se reenviaría).
+          tanda.forEach(function (f) { if (f.grupo) delete grupos[f.grupo]; });
+        });
+      });
+    });
+
+    paso.then(function () {
+      celebrar(enviados.length);
+      estado('ok', '✔ Enviado' + (enviados.length === 1 ? ' a la asesoría:' : 's ' + enviados.length + ' documentos a la asesoría:') + '\n' +
+        enviados.join('\n') + '\n\nPuedes seguir enviando' + (unico() ? ' documentos.' : ' como ' + etiqueta(tallerSel) + ' o pulsar "Cambiar".'));
+    }).catch(function (err) {
+      var txt = 'No se ha enviado: ' + mensajeError(err);
+      if (enviados.length) txt = 'Enviados ' + enviados.length + ':\n' + enviados.join('\n') + '\n\n' + txt;
+      estado('error', txt + '\nLos documentos que faltan siguen en la lista. Pulsa "Enviar" para reintentar.');
+    }).then(function () {
+      $('cabecera').classList.remove('enviando');
+      bloquear(false);
+      pintarLista();
+    });
+  }
+
+  // ---------- Aviso de envío correcto (animación Midas -> asesoría) ----------
+
+  var temporizadorExito = null;
+
+  function celebrar(n) {
+    $('exitoTexto').textContent = (n === 1 ? '1 documento enviado' : n + ' documentos enviados') +
+      ' a Pérez Torres & Asociados';
+    $('exito').classList.toggle('varios', n > 1);
+    $('exito').classList.remove('oculto');
+    try { if (navigator.vibrate) navigator.vibrate([40, 60, 40]); } catch (e) {}
+    clearTimeout(temporizadorExito);
+    temporizadorExito = setTimeout(cerrarExito, 4000);
+  }
+
+  function cerrarExito() {
+    clearTimeout(temporizadorExito);
+    $('exito').classList.add('oculto');
+  }
+
+  // El aviso reutiliza los logos de la cabecera (así no se repiten en el archivo).
+  $('exitoMidas').src = $('logoMidas').src;
+  $('exitoSello').insertBefore($('selloCabecera').querySelector('svg').cloneNode(true), $('exitoSello').firstChild);
+
+  // ---------- Eventos ----------
+
+  $('btnAlta').addEventListener('click', pedirAlta);
+  $('nombreMovil').addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !$('btnAlta').disabled) pedirAlta(); });
+  $('btnComprobar').addEventListener('click', comprobarAlta);
+
+  $('btnSeguir').addEventListener('click', function () { if (candidato) fijarTaller(candidato); });
+  $('btnOtro').addEventListener('click', function () {
+    abrirSelector(null, function () { pedirConfirmacion(candidato); });
+  });
+  $('btnConfirmar').addEventListener('click', function () { if (elegido) fijarTaller(elegido); });
+  $('btnCancelarCambio').addEventListener('click', function () { if (alCancelar) alCancelar(); });
+  $('btnCambiar').addEventListener('click', pedirCambio);
+
+  $('camara').addEventListener('change', alElegir);
+  $('archivos').addEventListener('change', alElegir);
+  $('btnEnviar').addEventListener('click', enviar);
+  $('btnVaciar').addEventListener('click', vaciar);
+  $('visor').addEventListener('click', function () { $('visor').classList.add('oculto'); });
+  $('exito').addEventListener('click', cerrarExito);
+
+  // ---------- Arrastrar y soltar archivos (en el PC) ----------
+  // Se escucha en toda la página, para que el navegador no abra el archivo si se suelta fuera del recuadro.
+
+  var arrastres = 0, finArrastre = null;
+
+  function llevaArchivos(ev) {
+    var t = ev.dataTransfer && ev.dataTransfer.types;
+    if (!t) return false;
+    for (var i = 0; i < t.length; i++) if (t[i] === 'Files') return true;
+    return false;
+  }
+
+  function puedeSoltar() {
+    return !!tallerSel && !ocupado && !$('app').classList.contains('oculto');
+  }
+
+  function verSoltar(si) {
+    if (si && $('soltar').classList.contains('oculto')) {
+      $('soltarTexto').textContent = puedeSoltar()
+        ? 'Fotos o PDF · se añadirán a la lista de ' + etiqueta(tallerSel)
+        : (ocupado ? 'Espera a que termine el envío' : 'Primero confirma el taller');
+    }
+    $('soltar').classList.toggle('oculto', !si);
+    $('zona').classList.toggle('encima', si);
+  }
+
+  document.addEventListener('dragenter', function (ev) {
+    if (!llevaArchivos(ev)) return;
+    ev.preventDefault();
+    arrastres++;
+    verSoltar(true);
+  });
+  document.addEventListener('dragover', function (ev) {
+    if (!llevaArchivos(ev)) return;
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = 'copy';
+    verSoltar(true);
+    // Por si el navegador no avisa al salir de la ventana
+    clearTimeout(finArrastre);
+    finArrastre = setTimeout(function () { arrastres = 0; verSoltar(false); }, 500);
+  });
+  document.addEventListener('dragleave', function (ev) {
+    if (!llevaArchivos(ev)) return;
+    arrastres = Math.max(0, arrastres - 1);
+    if (!arrastres) verSoltar(false);
+  });
+  document.addEventListener('drop', function (ev) {
+    if (!llevaArchivos(ev)) return;
+    ev.preventDefault();
+    clearTimeout(finArrastre);
+    arrastres = 0;
+    verSoltar(false);
+    if (!puedeSoltar()) {
+      estado('error', ocupado
+        ? 'Espera a que termine el envío y vuelve a arrastrar los archivos.'
+        : 'Primero elige y confirma el taller; después arrastra los archivos.');
+      return;
+    }
+    cerrarExito();
+    anadir(Array.prototype.slice.call(ev.dataTransfer.files || []), false);
+  });
+
+  // La arranca la parte del instalador (montar_instalador.py), solo en modo app
+  window.iniciarApp = iniciar;
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var CLAVE_MOVIL = 'archipielago-barcelona.movil';
+  var $ = function (id) { return document.getElementById(id); };
+  var ua = navigator.userAgent || '';
+  var params = new URLSearchParams(location.search);
+  var esIos = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var esAndroid = /Android/i.test(ua);
+  var instalada = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var modoApp = instalada || params.get('app') === '1';
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+
+  // Identificador de este móvil: la asesoría lo activa en su hoja. Se crea una sola vez.
+  function idMovil() {
+    var d = '';
+    try { d = localStorage.getItem(CLAVE_MOVIL) || ''; } catch (e) {}
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(d)) {
+      var b = new Uint8Array(18);
+      crypto.getRandomValues(b);
+      d = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      try { localStorage.setItem(CLAVE_MOVIL, d); } catch (e) {}
+    }
+    return d;
+  }
+
+  // ---------- Modo app ----------
+  if (modoApp) {
+    $('raizApp').classList.remove('oculto');
+    var d = params.get('d') || '';
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(d)) d = idMovil();
+    window.iniciarApp({ k: window.CLAVE_APP, d: d });
+    return;
+  }
+
+  // ---------- Modo instalador ----------
+  $('instalador').classList.remove('oculto');
+  var aviso = null;
+
+  function ver(id) {
+    ['vistaInstalar', 'vistaHecho', 'vistaChrome', 'vistaIos', 'vistaPc'].forEach(function (x) {
+      $(x).classList.toggle('oculto', x !== id);
+    });
+  }
+
+  function instalar() {
+    if (!aviso) return;
+    aviso.prompt();
+    aviso.userChoice.then(function (r) {
+      if (r && r.outcome === 'accepted') ver('vistaHecho');
+    });
+    aviso = null;
+  }
+
+  window.addEventListener('beforeinstallprompt', function (ev) {
+    ev.preventDefault();
+    aviso = ev;
+    if (esIos) return;
+    if (esAndroid) ver('vistaInstalar');
+    else { $('pcListo').classList.remove('oculto'); $('pcAyuda').classList.add('oculto'); }
+  });
+  window.addEventListener('appinstalled', function () { ver('vistaHecho'); });
+  $('btnInstalar').addEventListener('click', instalar);
+  $('btnInstalarPc').addEventListener('click', instalar);
+
+  if (esIos) {
+    // Fuera de Safari (Chrome, WhatsApp…) no se puede añadir a la pantalla de inicio
+    var safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram|WhatsApp/.test(ua);
+    $('avisoSafari').classList.toggle('oculto', safari);
+    ver('vistaIos');
+  } else if (esAndroid) {
+    // Enlace que abre esta misma página en Chrome (WhatsApp abre los enlaces en su propio navegador)
+    $('btnChrome').href = 'intent://' + location.host + location.pathname +
+      '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+      encodeURIComponent(location.href) + ';end';
+    // Si en unos segundos Chrome no ofrece instalar, se explica cómo hacerlo
+    setTimeout(function () { if (!aviso && $('vistaHecho').classList.contains('oculto')) ver('vistaChrome'); }, 2500);
+  } else {
+    ver('vistaPc');
+    // Si en unos segundos el navegador no ofrece instalar, se explica por qué
+    setTimeout(function () { if (!aviso && $('pcListo').classList.contains('oculto')) $('pcAyuda').classList.remove('oculto'); }, 2500);
+  }
+})();
+</script>
+</body>
+</html>
