@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activar clientes</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0D5DA8">
+<meta name="apple-mobile-web-app-title" content="Activar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f3f3f1; color: #1c1c1c; font-size: 17px; }
+  header { background: #0D5DA8; color: #fff; text-align: center; padding: 26px 16px 22px; }
+  header h1 { margin: 0 0 4px; font-size: 25px; }
+  header p { margin: 0; font-size: 16px; color: #dbe8f5; }
+  main { max-width: 480px; margin: 0 auto; padding: 18px 16px 30px; }
+  .cliente { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid #dcdcd8; border-radius: 14px; padding: 14px; margin-bottom: 12px; color: inherit; text-decoration: none; }
+  .cliente:active { background: #e9f1f9; }
+  .cliente:focus-visible, button:focus-visible { outline: 3px solid #0D5DA8; outline-offset: 2px; }
+  .cliente img { width: 58px; height: 58px; border-radius: 14px; flex: none; }
+  .cliente span { flex: 1; min-width: 0; }
+  .cliente b { display: block; font-size: 20px; }
+  .cliente small { color: #5b616b; font-size: 14.5px; }
+  .cliente i { font-style: normal; font-size: 26px; color: #0D5DA8; }
+  .tarjeta { background: #fff; border: 1px solid #dcdcd8; border-radius: 14px; padding: 16px; margin-top: 18px; line-height: 1.45; }
+  .tarjeta h2 { margin: 0 0 8px; font-size: 18px; }
+  .tarjeta ol { margin: 0; padding-left: 22px; }
+  .tarjeta li + li { margin-top: 6px; }
+  .tarjeta p { margin: 0; }
+  button { width: 100%; border: 0; border-radius: 12px; background: #0D5DA8; color: #fff; font: inherit; font-weight: 700; font-size: 18px; padding: 15px; cursor: pointer; }
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Activar clientes</h1>
+  <p>Toca el cliente para abrir su hoja</p>
+</header>
+<main>
+  <a class="cliente" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1hQqXlR__9uw3up7U-IqDYPy509AVUeAgARmBRKwOG2g/edit">
+    <img src="../monedita/icono-192.png" alt=""><span><b>La Monedita</b><small>Multitiendas La Monedita</small></span><i aria-hidden="true">›</i></a>
+  <a class="cliente" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1QPv-bl7BO2dN5yUyeilicR8GUCz9tAjZ2t4Zv0b976s/edit">
+    <img src="../coolcoffe/icono-192.png" alt=""><span><b>Cool Coffe</b><small>Mayorazgo</small></span><i aria-hidden="true">›</i></a>
+  <a class="cliente" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1xDulZrc8ZXNyDfYlsK6IkD2hXiyUv8-44eQ1S3FkE_Y/edit">
+    <img src="../archipielago-chafiras/icono-192.png" alt=""><span><b>Archipiélago</b><small>Chafiras, Cuesta-Taco y Barcelona</small></span><i aria-hidden="true">›</i></a>
+
+  <section id="instalar" class="tarjeta oculto">
+    <button id="btnInstalar" type="button">Poner el icono en este aparato</button>
+  </section>
+  <section id="ios" class="tarjeta oculto">
+    <h2>Poner el icono en el iPhone</h2>
+    <p>En Safari, pulsa <b>Compartir</b> y elige <b>«Añadir a pantalla de inicio»</b>.</p>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Cómo se activa</h2>
+    <ol>
+      <li>Busca el nombre del cliente en la hoja.</li>
+      <li>Marca su casilla <b>«Activo»</b>.</li>
+      <li>Dile que pulse <b>«Ya me han activado»</b>.</li>
+    </ol>
+    <p style="margin-top:10px;font-size:14.5px;color:#5b616b">Si la hoja pide permiso, ábrela con la cuenta de Google de la asesoría.</p>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var instalada = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if (instalada) return;
+  var esIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (esIos) { $('ios').classList.remove('oculto'); return; }
+  var aviso = null;
+  window.addEventListener('beforeinstallprompt', function (ev) {
+    ev.preventDefault();
+    aviso = ev;
+    $('instalar').classList.remove('oculto');
+  });
+  window.addEventListener('appinstalled', function () { $('instalar').classList.add('oculto'); });
+  $('btnInstalar').addEventListener('click', function () {
+    if (!aviso) return;
+    aviso.prompt();
+    aviso = null;
+    $('instalar').classList.add('oculto');
+  });
+})();
+</script>
+</body>
+</html>

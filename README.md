@@ -5,3 +5,5 @@ facturas a la asesoría. Cada carpeta es un cliente: abierta desde el móvil, of
 desde el icono instalado, muestra la app a pantalla completa.
 
 Cada móvil necesita la activación de la asesoría antes de poder enviar documentos.
+
+La carpeta `activar` es la excepción: es el acceso de la asesoría a las hojas de activación, que son privadas.
