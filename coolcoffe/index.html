@@ -285,6 +285,44 @@
     color: #8e2a20;
   }
 
+  /* Forma de pago de cada documento */
+  .item { flex-wrap: wrap; }
+  .pago { flex: 1 0 100%; border-top: 1px solid var(--borde); padding-top: 10px; }
+  .pago-titulo { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .pago-titulo .falta { color: #8e2a20; display: none; }
+  .pago-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pc .pago-opciones { grid-template-columns: repeat(4, 1fr); }
+  .pago-op {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    height: 50px;
+    padding: 0 10px;
+    border: 2px solid var(--borde);
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pago-op svg { display: block; height: 26px; width: 100%; }
+  .pago-op input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pago-op:focus-within { outline: 3px solid rgba(43,27,18,.35); outline-offset: 1px; }
+  .pc .pago-op { height: 46px; padding: 0 8px; }
+  .pc .pago-op svg { height: 22px; }
+  .pc .pago-op:hover { border-color: var(--negro); }
+  .pago-op.marcada { border-color: var(--verde); background: var(--verde-claro); box-shadow: inset 0 0 0 1px var(--verde); }
+  .pago-op.marcada::after {
+    content: '✔';
+    position: absolute; right: -7px; top: -8px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--verde);
+    color: #fff;
+    font-size: 13px; line-height: 22px; font-weight: 700; text-align: center;
+  }
+  .item.sin-pago { border: 2px solid #b3261e; }
+  .item.sin-pago .pago-titulo .falta { display: inline; }
+  .pago-todos { border: 0; padding: 0; }
+
   /* Alta y espera de activación del móvil */
   .alta { text-align: center; padding: 22px 16px; }
   .alta h2 { font-size: 20px; margin: 4px 0 8px; color: var(--negro); }
@@ -584,6 +622,12 @@
 
     <div id="lista" class="oculto">
       <div class="titulo-lista" id="tituloLista"></div>
+      <div id="pagoTodos" class="tarjeta oculto">
+        <div class="pago pago-todos">
+          <div class="pago-titulo">¿Todos pagados igual? Márcalos de una vez</div>
+          <div class="pago-opciones" id="pagoTodosOpciones"></div>
+        </div>
+      </div>
       <div id="items"></div>
       <button id="btnEnviar" class="enviar">Enviar</button>
       <div class="espacio"></div>
@@ -599,6 +643,14 @@
     <img src="data:image/png;base64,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" alt="Pérez Torres &amp; Asociados · Asesoría empresarial">
   </div>
 </main>
+
+<!-- Logos de las formas de pago -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pago-CAJA" viewBox="0 0 91 38"><rect x="1" y="7" width="31" height="19" rx="2.5" fill="#2e9e5b"/><rect x="3.6" y="9.6" width="25.8" height="13.8" rx="1.5" fill="none" stroke="#d9f2e2" stroke-width="1.3"/><circle cx="16.5" cy="16.5" r="4.4" fill="#d9f2e2"/><circle cx="26.5" cy="26" r="6.6" fill="#f2b632" stroke="#fff" stroke-width="1.4"/><circle cx="26.5" cy="26" r="3.6" fill="none" stroke="#b97f10" stroke-width="1.2"/><path fill="#2B1B12" d="M50.2 26C49.1 26.5 47.7 26.8 46 26.8C43.8 26.8 42 26.1 40.7 24.8C39.4 23.4 38.8 21.7 38.8 19.5C38.8 17.1 39.5 15.2 40.9 13.7C42.4 12.3 44.3 11.5 46.6 11.5C48 11.5 49.2 11.7 50.2 12.1L50.2 15.3C49.2 14.7 48.1 14.4 46.9 14.4C45.5 14.4 44.4 14.8 43.5 15.7C42.7 16.6 42.2 17.7 42.2 19.2C42.2 20.7 42.6 21.8 43.4 22.6C44.2 23.5 45.3 23.9 46.7 23.9C48 23.9 49.1 23.6 50.2 23L50.2 26ZM65.7 26.5L62.1 26.5L61.1 23.2L55.8 23.2L54.8 26.5L51.2 26.5L56.6 11.8L60.5 11.8L65.7 26.5M60.3 20.7M58.7 15.7C58.6 15.4 58.5 14.9 58.5 14.4L58.4 14.4C58.4 14.9 58.3 15.3 58.1 15.7L56.5 20.7L60.3 20.7ZM73.7 20.7C73.7 22.6 73.2 24.1 72.3 25.2C71.4 26.2 70.1 26.8 68.4 26.8C67.6 26.8 66.9 26.6 66.2 26.4L66.2 23.2C66.8 23.7 67.4 23.9 68.1 23.9C69.6 23.9 70.4 22.8 70.4 20.5L70.4 11.8L73.7 11.8L73.7 20.7ZM89.8 26.5L86.2 26.5L85.2 23.2L79.9 23.2L78.9 26.5L75.3 26.5L80.7 11.8L84.6 11.8L89.8 26.5M84.4 20.7M82.8 15.7C82.7 15.4 82.6 14.9 82.6 14.4L82.5 14.4C82.5 14.9 82.4 15.3 82.3 15.7L80.7 20.7L84.4 20.7Z"/></symbol>
+  <symbol id="pago-CAIXA" viewBox="0 0 123 38"><path fill="#0A75B9" d="M1 15.6C6 15.4 10.6 14.8 14 13.4 12.6 10.6 11.4 8.4 10.4 6.2 13.6 8 16.8 9.9 19.8 11.4 23.4 9.4 27.4 6.6 31.4 3.8 29.4 8.4 26.6 12.6 24.2 16.2 27.2 21.4 30.6 26.4 33.6 31.4 28.8 28.6 23.6 25.4 18.8 22.6 16.6 25.8 14.4 29.4 12 33.2 12.4 28.4 13 23.6 13.6 19.8 9.6 18.4 5.4 17 1 15.6Z"/><circle cx="7.2" cy="22.6" r="1.9" fill="#F6B700"/><circle cx="6.2" cy="29.2" r="3" fill="#D8262C"/><path fill="#1d1d1b" d="M43.4 25.3C42.6 25.3 41.9 25.2 41.2 24.9C40.5 24.6 39.9 24.1 39.4 23.6C38.9 23 38.5 22.4 38.2 21.6C37.8 20.8 37.7 19.9 37.7 18.9C37.7 17.9 37.8 17 38.1 16.2C38.4 15.4 38.9 14.7 39.4 14.1C39.9 13.5 40.6 13 41.3 12.7C42 12.4 42.8 12.3 43.6 12.3C44.2 12.3 44.8 12.3 45.3 12.5C45.8 12.6 46.3 12.9 46.7 13.1L47.1 12.5L47.8 12.5L47.9 17L47.1 17C47 16.6 46.9 16.1 46.7 15.6C46.5 15.1 46.3 14.6 46.1 14.3C45.8 13.9 45.4 13.6 45.1 13.3C44.7 13.1 44.2 13 43.7 13C43.2 13 42.6 13.1 42.1 13.4C41.7 13.6 41.2 14 40.9 14.5C40.5 15 40.3 15.6 40.1 16.3C39.9 17 39.8 17.9 39.8 18.8C39.8 19.6 39.9 20.3 40.1 21C40.3 21.6 40.6 22.2 41 22.7C41.3 23.2 41.8 23.6 42.3 23.9C42.8 24.2 43.4 24.3 44 24.3C44.5 24.3 44.9 24.2 45.3 24.1C45.7 23.9 46.1 23.7 46.4 23.5C46.6 23.2 46.9 22.9 47.1 22.6C47.3 22.3 47.5 21.9 47.7 21.5L48.3 21.9C47.8 23.1 47.2 24 46.3 24.5C45.5 25 44.5 25.3 43.4 25.3ZM57.4 24.8C57.1 24.9 56.9 25 56.7 25.1C56.5 25.1 56.2 25.2 56 25.2C55.5 25.2 55.1 25.1 54.9 24.9C54.6 24.6 54.4 24.3 54.3 23.9L54.3 23.9C53.9 24.3 53.5 24.7 53.1 24.9C52.6 25.1 52.1 25.2 51.5 25.2C50.8 25.2 50.3 25 49.9 24.6C49.5 24.2 49.3 23.7 49.3 23.1C49.3 22.7 49.3 22.4 49.4 22.2C49.5 21.9 49.6 21.7 49.8 21.5C50 21.3 50.2 21.1 50.4 21C50.6 20.8 50.9 20.7 51.1 20.7C51.3 20.6 51.9 20.4 52.7 20.1C53.5 19.8 54 19.6 54.3 19.5L54.3 18.6C54.3 18.5 54.3 18.4 54.3 18.2C54.2 17.9 54.2 17.7 54.1 17.5C53.9 17.3 53.8 17.1 53.6 17C53.3 16.8 53 16.7 52.7 16.7C52.4 16.7 52.1 16.8 51.9 16.9C51.7 17 51.5 17.1 51.4 17.2C51.4 17.3 51.4 17.4 51.5 17.7C51.6 17.9 51.6 18.1 51.6 18.3C51.6 18.5 51.5 18.7 51.3 18.9C51.1 19 50.9 19.1 50.5 19.1C50.2 19.1 50 19 49.9 18.8C49.8 18.6 49.7 18.4 49.7 18.1C49.7 17.8 49.8 17.6 50 17.3C50.2 17.1 50.4 16.9 50.7 16.7C51 16.5 51.3 16.4 51.7 16.3C52 16.1 52.4 16.1 52.8 16.1C53.3 16.1 53.7 16.1 54.1 16.2C54.4 16.3 54.8 16.4 55.1 16.6C55.4 16.8 55.6 17.1 55.7 17.5C55.9 17.9 56 18.4 56 18.9C56 19.8 56 20.5 55.9 21.2C55.9 21.8 55.9 22.5 55.9 23.3C55.9 23.5 56 23.7 56 23.8C56.1 24 56.2 24.1 56.4 24.2C56.5 24.2 56.6 24.3 56.8 24.3C57 24.3 57.2 24.3 57.4 24.3L57.4 24.8M54.3 20.2C53.8 20.3 53.4 20.5 53 20.6C52.6 20.8 52.3 21 52 21.2C51.7 21.4 51.5 21.6 51.3 21.9C51.1 22.1 51 22.5 51 22.8C51 23.3 51.2 23.7 51.4 23.9C51.7 24.2 52 24.3 52.4 24.3C52.8 24.3 53.2 24.2 53.5 24C53.8 23.8 54.1 23.5 54.3 23.2L54.3 20.2ZM62.5 25L58.3 25L58.3 24.4C58.4 24.4 58.6 24.4 58.7 24.4C58.8 24.4 59 24.3 59.1 24.3C59.2 24.3 59.4 24.2 59.4 24C59.5 23.9 59.6 23.7 59.6 23.5L59.6 18.2C59.6 18 59.5 17.8 59.4 17.7C59.3 17.5 59.2 17.4 59.1 17.3C59 17.2 58.8 17.1 58.6 17.1C58.4 17 58.2 17 58 17L58 16.4L61.1 16.2L61.2 16.4L61.2 23.4C61.2 23.6 61.2 23.8 61.3 23.9C61.4 24.1 61.5 24.2 61.7 24.2C61.8 24.3 61.9 24.3 62.1 24.4C62.2 24.4 62.3 24.4 62.5 24.4L62.5 25M61.4 12.8C61.4 13.1 61.3 13.4 61 13.7C60.8 13.9 60.5 14 60.2 14C59.9 14 59.7 13.9 59.4 13.7C59.2 13.5 59.1 13.2 59.1 12.9C59.1 12.6 59.2 12.3 59.4 12C59.7 11.8 59.9 11.7 60.2 11.7C60.6 11.7 60.8 11.8 61 12C61.3 12.2 61.4 12.5 61.4 12.8ZM71.9 25L67.9 25L67.9 24.4C68.2 24.4 68.4 24.4 68.6 24.3C68.8 24.3 68.9 24.2 68.9 24.1C68.9 24.1 68.8 24 68.8 23.9C68.7 23.7 68.7 23.6 68.6 23.5C68.5 23.3 68.2 23 68 22.6C67.7 22.2 67.4 21.8 67.1 21.3C66.8 21.6 66.5 22 66.2 22.4C66 22.7 65.7 23.1 65.4 23.5C65.4 23.6 65.3 23.6 65.3 23.7C65.2 23.8 65.2 23.9 65.2 23.9C65.2 24.1 65.3 24.2 65.5 24.3C65.6 24.4 65.9 24.4 66.2 24.4L66.2 25L63 25L63 24.5C63.4 24.3 63.7 24.2 64 24C64.2 23.9 64.4 23.7 64.6 23.4C64.8 23.2 65.1 22.9 65.4 22.4C65.7 22 66.1 21.5 66.7 20.8C66.4 20.3 66 19.8 65.6 19.2C65.1 18.6 64.8 18.1 64.5 17.7C64.3 17.4 64.2 17.3 64 17.1C63.8 17 63.5 16.9 63.1 16.9L63.1 16.3L66.9 16.3L66.9 16.9C66.7 16.9 66.5 16.9 66.4 16.9C66.2 17 66.1 17 66.1 17.1C66.1 17.2 66.1 17.2 66.1 17.3C66.2 17.3 66.2 17.4 66.3 17.5C66.4 17.7 66.6 18 66.9 18.4C67.2 18.8 67.4 19.3 67.8 19.7C68 19.5 68.2 19.1 68.5 18.8C68.8 18.4 69 18 69.2 17.7C69.3 17.6 69.3 17.6 69.3 17.5C69.3 17.5 69.3 17.4 69.3 17.3C69.3 17.2 69.2 17.1 69 17.1C68.8 17 68.6 16.9 68.5 16.9L68.5 16.3L71.7 16.3L71.7 16.9C71.2 17 70.9 17.1 70.6 17.3C70.3 17.5 70.1 17.6 70 17.9C69.8 18.1 69.5 18.4 69.3 18.7C69 19.1 68.6 19.6 68.1 20.2C68.7 21 69.1 21.6 69.4 22.1C69.8 22.5 70.1 23 70.5 23.5C70.6 23.8 70.8 24 71 24.2C71.2 24.3 71.5 24.4 71.9 24.4L71.9 25ZM80.8 24.8C80.6 24.9 80.3 25 80.1 25.1C79.9 25.1 79.7 25.2 79.4 25.2C78.9 25.2 78.6 25.1 78.3 24.9C78 24.6 77.9 24.3 77.8 23.9L77.7 23.9C77.3 24.3 76.9 24.7 76.5 24.9C76.1 25.1 75.5 25.2 74.9 25.2C74.3 25.2 73.7 25 73.3 24.6C72.9 24.2 72.7 23.7 72.7 23.1C72.7 22.7 72.7 22.4 72.8 22.2C72.9 21.9 73.1 21.7 73.3 21.5C73.4 21.3 73.6 21.1 73.8 21C74.1 20.8 74.3 20.7 74.5 20.7C74.8 20.6 75.3 20.4 76.1 20.1C76.9 19.8 77.5 19.6 77.7 19.5L77.7 18.6C77.7 18.5 77.7 18.4 77.7 18.2C77.7 17.9 77.6 17.7 77.5 17.5C77.4 17.3 77.2 17.1 77 17C76.8 16.8 76.5 16.7 76.1 16.7C75.8 16.7 75.6 16.8 75.3 16.9C75.1 17 74.9 17.1 74.8 17.2C74.8 17.3 74.9 17.4 74.9 17.7C75 17.9 75 18.1 75 18.3C75 18.5 74.9 18.7 74.7 18.9C74.6 19 74.3 19.1 74 19.1C73.7 19.1 73.5 19 73.3 18.8C73.2 18.6 73.1 18.4 73.1 18.1C73.1 17.8 73.2 17.6 73.4 17.3C73.6 17.1 73.8 16.9 74.1 16.7C74.4 16.5 74.7 16.4 75.1 16.3C75.5 16.1 75.8 16.1 76.2 16.1C76.7 16.1 77.1 16.1 77.5 16.2C77.9 16.3 78.2 16.4 78.5 16.6C78.8 16.8 79 17.1 79.2 17.5C79.3 17.9 79.4 18.4 79.4 18.9C79.4 19.8 79.4 20.5 79.4 21.2C79.4 21.8 79.3 22.5 79.3 23.3C79.3 23.5 79.4 23.7 79.5 23.8C79.5 24 79.7 24.1 79.8 24.2C79.9 24.2 80.1 24.3 80.2 24.3C80.4 24.3 80.6 24.3 80.8 24.3L80.8 24.8M77.8 20.2C77.3 20.3 76.8 20.5 76.5 20.6C76.1 20.8 75.7 21 75.4 21.2C75.1 21.4 74.9 21.6 74.7 21.9C74.5 22.1 74.5 22.5 74.5 22.8C74.5 23.3 74.6 23.7 74.8 23.9C75.1 24.2 75.4 24.3 75.8 24.3C76.2 24.3 76.6 24.2 76.9 24C77.2 23.8 77.5 23.5 77.7 23.2L77.8 20.2ZM90.8 19.2C91.1 19.4 91.4 19.8 91.7 20.2C91.9 20.6 92 21 92 21.6C92 22.2 91.9 22.7 91.7 23.1C91.4 23.5 91.1 23.9 90.7 24.2C90.3 24.4 89.8 24.6 89.3 24.8C88.8 24.9 88.3 25 87.8 25L81.9 25L81.9 24.4C82 24.4 82.2 24.3 82.5 24.3C82.8 24.3 83 24.2 83.1 24.2C83.3 24.1 83.4 24 83.5 23.8C83.6 23.7 83.6 23.5 83.6 23.3L83.6 14.3C83.6 14.1 83.6 14 83.5 13.8C83.4 13.7 83.3 13.5 83.1 13.4C82.9 13.3 82.7 13.3 82.5 13.2C82.3 13.2 82.1 13.2 82 13.1L82 12.5L87.7 12.5C88.2 12.5 88.6 12.6 89 12.7C89.4 12.7 89.8 12.9 90.2 13.1C90.5 13.3 90.8 13.6 91 14C91.2 14.3 91.3 14.7 91.3 15.2C91.3 15.7 91.3 16.1 91.1 16.4C90.9 16.8 90.7 17 90.4 17.3C90.2 17.5 89.9 17.7 89.5 17.9C89.2 18 88.8 18.2 88.4 18.3L88.4 18.3C88.7 18.4 89.1 18.5 89.6 18.6C90 18.7 90.4 18.9 90.8 19.2M88.6 17.3C88.9 17 89 16.8 89.1 16.5C89.2 16.2 89.2 15.8 89.2 15.4C89.2 14.7 89 14.2 88.7 13.8C88.3 13.4 87.7 13.2 86.9 13.2C86.7 13.2 86.5 13.2 86.2 13.2C85.9 13.2 85.7 13.2 85.5 13.3L85.5 18L86.6 18C87.1 18 87.5 18 87.8 17.9C88.2 17.7 88.4 17.5 88.6 17.3M89.9 21.3C89.9 20.5 89.6 19.9 89.1 19.5C88.6 19 87.9 18.8 87 18.8C86.6 18.8 86.3 18.8 86 18.8C85.8 18.8 85.6 18.8 85.5 18.8L85.5 23.2C85.5 23.6 85.6 23.8 85.9 24C86.2 24.2 86.6 24.3 87.2 24.3C88 24.3 88.7 24 89.2 23.5C89.6 23 89.9 22.3 89.9 21.3ZM101.7 24.8C101.4 24.9 101.2 25 100.9 25.1C100.7 25.1 100.5 25.2 100.2 25.2C99.8 25.2 99.4 25.1 99.1 24.9C98.9 24.6 98.7 24.3 98.6 23.9L98.6 23.9C98.2 24.3 97.8 24.7 97.3 24.9C96.9 25.1 96.4 25.2 95.8 25.2C95.1 25.2 94.6 25 94.2 24.6C93.7 24.2 93.5 23.7 93.5 23.1C93.5 22.7 93.6 22.4 93.7 22.2C93.8 21.9 93.9 21.7 94.1 21.5C94.2 21.3 94.4 21.1 94.7 21C94.9 20.8 95.1 20.7 95.4 20.7C95.6 20.6 96.1 20.4 97 20.1C97.8 19.8 98.3 19.6 98.6 19.5L98.6 18.6C98.6 18.5 98.6 18.4 98.5 18.2C98.5 17.9 98.4 17.7 98.3 17.5C98.2 17.3 98 17.1 97.8 17C97.6 16.8 97.3 16.7 96.9 16.7C96.7 16.7 96.4 16.8 96.2 16.9C95.9 17 95.8 17.1 95.7 17.2C95.7 17.3 95.7 17.4 95.8 17.7C95.8 17.9 95.9 18.1 95.9 18.3C95.9 18.5 95.8 18.7 95.6 18.9C95.4 19 95.1 19.1 94.8 19.1C94.5 19.1 94.3 19 94.2 18.8C94 18.6 94 18.4 94 18.1C94 17.8 94 17.6 94.2 17.3C94.4 17.1 94.7 16.9 95 16.7C95.2 16.5 95.6 16.4 95.9 16.3C96.3 16.1 96.7 16.1 97 16.1C97.5 16.1 98 16.1 98.3 16.2C98.7 16.3 99 16.4 99.3 16.6C99.6 16.8 99.8 17.1 100 17.5C100.2 17.9 100.2 18.4 100.2 18.9C100.2 19.8 100.2 20.5 100.2 21.2C100.2 21.8 100.2 22.5 100.2 23.3C100.2 23.5 100.2 23.7 100.3 23.8C100.4 24 100.5 24.1 100.7 24.2C100.8 24.2 100.9 24.3 101.1 24.3C101.3 24.3 101.5 24.3 101.7 24.3L101.7 24.8M98.6 20.2C98.1 20.3 97.7 20.5 97.3 20.6C96.9 20.8 96.6 21 96.2 21.2C96 21.4 95.7 21.6 95.6 21.9C95.4 22.1 95.3 22.5 95.3 22.8C95.3 23.3 95.4 23.7 95.7 23.9C95.9 24.2 96.3 24.3 96.7 24.3C97.1 24.3 97.4 24.2 97.8 24C98.1 23.8 98.3 23.5 98.5 23.2L98.6 20.2ZM112.1 25L107.9 25L107.9 24.4C108 24.4 108.1 24.4 108.3 24.4C108.5 24.4 108.6 24.3 108.7 24.3C108.9 24.3 109 24.2 109.1 24C109.1 23.9 109.2 23.7 109.2 23.5L109.2 19.1C109.2 18.4 109 18 108.7 17.6C108.5 17.3 108.1 17.1 107.7 17.1C107.4 17.1 107.1 17.2 106.8 17.3C106.6 17.4 106.4 17.5 106.2 17.6C106 17.8 105.8 17.9 105.7 18.1C105.6 18.2 105.5 18.4 105.4 18.4L105.4 23.4C105.4 23.6 105.5 23.8 105.6 23.9C105.6 24.1 105.8 24.2 105.9 24.2C106.1 24.3 106.2 24.3 106.3 24.4C106.5 24.4 106.6 24.4 106.8 24.4L106.8 25L102.5 25L102.5 24.4C102.7 24.4 102.8 24.4 102.9 24.4C103.1 24.4 103.2 24.3 103.3 24.3C103.5 24.3 103.6 24.2 103.7 24C103.8 23.9 103.8 23.7 103.8 23.5L103.8 18.2C103.8 18 103.8 17.8 103.7 17.6C103.6 17.5 103.5 17.3 103.3 17.2C103.2 17.2 103.1 17.1 102.9 17.1C102.8 17 102.6 17 102.4 17L102.4 16.4L105.3 16.2L105.4 16.4L105.4 17.6L105.5 17.6C105.6 17.4 105.8 17.3 106 17.1C106.2 16.9 106.4 16.7 106.6 16.6C106.8 16.4 107.1 16.3 107.4 16.2C107.7 16.1 108 16.1 108.4 16.1C109.2 16.1 109.8 16.3 110.2 16.9C110.6 17.4 110.8 18.1 110.8 18.9L110.8 23.5C110.8 23.7 110.9 23.8 111 23.9C111 24.1 111.1 24.2 111.3 24.2C111.5 24.3 111.6 24.3 111.7 24.4C111.8 24.4 111.9 24.4 112.1 24.4L112.1 25ZM122.4 25L119.7 25C119.3 24.3 118.8 23.6 118.3 22.9C117.7 22.1 117.2 21.4 116.6 20.7L115.9 21.3L115.9 23.4C115.9 23.6 116 23.8 116 23.9C116.1 24.1 116.2 24.2 116.4 24.2C116.5 24.3 116.7 24.3 116.8 24.4C116.9 24.4 117.1 24.4 117.3 24.4L117.3 25L113 25L113 24.4C113.1 24.4 113.3 24.4 113.4 24.4C113.6 24.4 113.7 24.3 113.8 24.3C114 24.3 114.1 24.2 114.2 24C114.2 23.9 114.3 23.7 114.3 23.5L114.3 13.5C114.3 13.2 114.2 13 114.1 12.8C114.1 12.7 113.9 12.5 113.8 12.4C113.7 12.3 113.5 12.3 113.2 12.2C113 12.2 112.7 12.2 112.6 12.2L112.6 11.6L115.8 11.4L115.9 11.5L115.9 20.7C116.4 20.2 116.9 19.7 117.4 19.2C117.9 18.7 118.4 18.2 118.7 17.8C118.8 17.8 118.8 17.7 118.9 17.6C118.9 17.5 119 17.5 119 17.4C119 17.2 118.8 17.1 118.6 17.1C118.3 17 118.1 16.9 117.9 16.9L117.9 16.3L121.7 16.3L121.7 16.9C121.2 17 120.7 17.2 120.4 17.4C120 17.6 119.7 17.8 119.5 18C119.4 18.1 119.2 18.3 118.9 18.6C118.6 18.9 118.3 19.2 117.8 19.6C118.3 20.2 118.8 20.9 119.4 21.8C120 22.6 120.5 23.2 120.8 23.5C121 23.9 121.2 24.1 121.5 24.2C121.7 24.3 122 24.4 122.4 24.4L122.4 25Z"/></symbol>
+  <symbol id="pago-SANTANDER" viewBox="0 0 125 38"><g transform="translate(-1.5 2) scale(1.38)"><path fill="#EC0000" d="M16.2 11.1c-.1-.9-.3-1.8-.8-2.6l-3-5.1c-.2-.4-.4-.8-.5-1.2l-.1.2c-.7 1.3-.7 2.8 0 4.1l2.4 4.1c.7 1.3.7 2.8 0 4.1l-.1.2c-.1-.4-.3-.8-.5-1.2l-2.2-3.8-1.4-2.4c-.2-.4-.4-.8-.5-1.2l-.1.2c-.7 1.3-.7 2.8 0 4.1l2.4 4.1c.7 1.3.7 2.8 0 4.1l-.1.2c-.1-.4-.3-.8-.5-1.2l-3-5.1c-.4-.7-.6-1.5-.6-2.3-3.2.8-5.4 2.6-5.4 4.6 0 2.8 4.3 5.1 9.6 5.1s9.6-2.3 9.6-5.1c.1-2.1-2.1-3.8-5.2-4.8z"/></g><path fill="#EC0000" d="M33.9 25.5L33.9 22.5C34.4 23 35 23.3 35.7 23.5C36.3 23.8 36.9 23.9 37.6 23.9C38 23.9 38.3 23.8 38.6 23.8C38.8 23.7 39.1 23.6 39.3 23.5C39.5 23.4 39.6 23.2 39.7 23.1C39.8 22.9 39.8 22.7 39.8 22.5C39.8 22.3 39.8 22 39.6 21.8C39.5 21.6 39.3 21.4 39 21.3C38.7 21.1 38.4 20.9 38.1 20.8C37.7 20.6 37.4 20.4 36.9 20.3C35.9 19.8 35.1 19.3 34.6 18.7C34.1 18.1 33.9 17.3 33.9 16.4C33.9 15.7 34 15.1 34.3 14.6C34.5 14.1 34.9 13.7 35.4 13.4C35.9 13.1 36.4 12.9 37.1 12.7C37.7 12.5 38.4 12.5 39.1 12.5C39.8 12.5 40.4 12.5 40.9 12.6C41.5 12.7 41.9 12.8 42.4 13L42.4 15.8C42.2 15.6 41.9 15.5 41.7 15.3C41.4 15.2 41.1 15.1 40.9 15.1C40.6 15 40.3 14.9 40 14.9C39.8 14.8 39.5 14.8 39.2 14.8C38.9 14.8 38.6 14.9 38.3 14.9C38 15 37.8 15.1 37.6 15.2C37.4 15.3 37.3 15.5 37.2 15.6C37.1 15.8 37 16 37 16.2C37 16.4 37.1 16.6 37.2 16.8C37.3 16.9 37.5 17.1 37.7 17.3C37.9 17.4 38.2 17.6 38.5 17.7C38.8 17.9 39.1 18 39.5 18.2C40.1 18.4 40.5 18.7 41 18.9C41.4 19.2 41.7 19.5 42 19.8C42.3 20.1 42.6 20.4 42.7 20.8C42.9 21.3 43 21.7 43 22.3C43 23 42.8 23.6 42.6 24.1C42.3 24.6 41.9 25 41.4 25.4C40.9 25.7 40.4 25.9 39.7 26C39.1 26.2 38.4 26.2 37.7 26.2C37 26.2 36.3 26.2 35.6 26C35 25.9 34.4 25.7 33.9 25.5ZM52.8 26L50 26L50 24.6L50 24.6C49.3 25.7 48.4 26.2 47.1 26.2C46.2 26.2 45.5 26 45 25.4C44.4 24.9 44.2 24.2 44.2 23.4C44.2 21.5 45.3 20.4 47.5 20.2L50 19.8C50 18.8 49.5 18.3 48.3 18.3C47.2 18.3 46.1 18.6 45.1 19.3L45.1 17.1C45.5 16.9 46.1 16.7 46.8 16.5C47.5 16.3 48.1 16.3 48.7 16.3C51.4 16.3 52.8 17.6 52.8 20.3L52.8 26M50 22.1L50 21.5L48.3 21.7C47.4 21.8 46.9 22.3 46.9 23C46.9 23.3 47 23.6 47.2 23.8C47.5 24 47.8 24.2 48.2 24.2C48.7 24.2 49.2 24 49.5 23.6C49.9 23.2 50 22.7 50 22.1ZM64.3 26L61.4 26L61.4 20.7C61.4 19.2 60.8 18.5 59.8 18.5C59.3 18.5 58.9 18.7 58.5 19.1C58.2 19.5 58 20 58 20.6L58 26L55.1 26L55.1 16.5L58 16.5L58 18L58.1 18C58.8 16.8 59.8 16.3 61.1 16.3C63.2 16.3 64.3 17.6 64.3 20.2L64.3 26ZM72.3 25.9C71.9 26.1 71.3 26.2 70.4 26.2C68.3 26.2 67.3 25.2 67.3 23L67.3 18.7L65.7 18.7L65.7 16.5L67.3 16.5L67.3 14.4L70.2 13.6L70.2 16.5L72.3 16.5L72.3 18.7L70.2 18.7L70.2 22.5C70.2 23.5 70.6 24 71.4 24C71.7 24 72 23.9 72.3 23.7L72.3 25.9ZM81.9 26L79.1 26L79.1 24.6L79.1 24.6C78.5 25.7 77.5 26.2 76.3 26.2C75.3 26.2 74.6 26 74.1 25.4C73.6 24.9 73.3 24.2 73.3 23.4C73.3 21.5 74.4 20.4 76.6 20.2L79.1 19.8C79.1 18.8 78.6 18.3 77.5 18.3C76.3 18.3 75.2 18.6 74.2 19.3L74.2 17.1C74.6 16.9 75.2 16.7 75.9 16.5C76.6 16.3 77.3 16.3 77.8 16.3C80.5 16.3 81.9 17.6 81.9 20.3L81.9 26M79.1 22.1L79.1 21.5L77.4 21.7C76.5 21.8 76 22.3 76 23C76 23.3 76.1 23.6 76.3 23.8C76.6 24 76.9 24.2 77.3 24.2C77.8 24.2 78.3 24 78.6 23.6C79 23.2 79.1 22.7 79.1 22.1ZM93.4 26L90.5 26L90.5 20.7C90.5 19.2 89.9 18.5 88.9 18.5C88.4 18.5 88 18.7 87.6 19.1C87.3 19.5 87.2 20 87.2 20.6L87.2 26L84.2 26L84.2 16.5L87.2 16.5L87.2 18L87.2 18C87.9 16.8 88.9 16.3 90.2 16.3C92.3 16.3 93.4 17.6 93.4 20.2L93.4 26ZM105 26L102.1 26L102.1 24.7L102 24.7C101.4 25.7 100.4 26.2 99.1 26.2C97.9 26.2 97 25.8 96.2 25C95.5 24.1 95.1 23 95.1 21.5C95.1 19.9 95.5 18.6 96.3 17.7C97.1 16.7 98.2 16.3 99.5 16.3C100.7 16.3 101.6 16.7 102 17.6L102.1 17.6L102.1 11.9L105 11.9L105 26M102.1 21.4L102.1 20.7C102.1 20 102 19.5 101.6 19.1C101.2 18.7 100.8 18.5 100.2 18.5C99.5 18.5 99 18.8 98.7 19.3C98.3 19.8 98.1 20.5 98.1 21.4C98.1 22.2 98.3 22.9 98.7 23.3C99 23.8 99.5 24 100.1 24C100.7 24 101.2 23.7 101.6 23.3C101.9 22.8 102.1 22.2 102.1 21.4ZM116 22.1L109.8 22.1C109.9 23.5 110.8 24.2 112.4 24.2C113.5 24.2 114.4 23.9 115.2 23.4L115.2 25.5C114.3 26 113.2 26.2 111.8 26.2C110.2 26.2 109 25.8 108.2 25C107.3 24.1 106.9 22.9 106.9 21.4C106.9 19.8 107.4 18.6 108.3 17.7C109.2 16.7 110.3 16.3 111.7 16.3C113 16.3 114.1 16.7 114.9 17.5C115.6 18.3 116 19.4 116 20.9L116 22.1M113.3 20.3C113.3 18.9 112.7 18.2 111.6 18.2C111.2 18.2 110.8 18.4 110.4 18.8C110.1 19.2 109.9 19.7 109.8 20.3L113.3 20.3ZM124 19.1C123.6 19 123.2 18.9 122.7 18.9C122.1 18.9 121.6 19.1 121.2 19.6C120.9 20 120.7 20.7 120.7 21.5L120.7 26L117.8 26L117.8 16.5L120.7 16.5L120.7 18.3L120.7 18.3C121.2 17 122 16.3 123.2 16.3C123.5 16.3 123.8 16.4 124 16.4L124 19.1Z"/></symbol>
+  <symbol id="pago-BBVA" viewBox="0 0 89 38"><path fill="#072146" d="M3.6 30.5L3.6 8.1L11.7 8.1C14.2 8.1 16.1 8.6 17.5 9.5C18.8 10.4 19.5 11.7 19.5 13.3C19.5 14.6 19.1 15.6 18.3 16.5C17.5 17.4 16.4 18.1 15.1 18.4L15.1 18.5C16.7 18.7 18 19.3 19 20.2C19.9 21.2 20.4 22.4 20.4 23.8C20.4 25.9 19.7 27.5 18.2 28.7C16.7 29.9 14.7 30.5 12.2 30.5L3.6 30.5M8.6 11.8L8.6 17.1L10.8 17.1C11.9 17.1 12.7 16.9 13.3 16.4C13.9 15.9 14.2 15.2 14.2 14.3C14.2 12.6 13 11.8 10.5 11.8L8.6 11.8M8.6 20.9L8.6 26.8L11.3 26.8C12.5 26.8 13.4 26.5 14.1 26C14.7 25.4 15.1 24.7 15.1 23.8C15.1 22.9 14.8 22.2 14.1 21.6C13.5 21.1 12.5 20.9 11.4 20.9L8.6 20.9ZM24.7 30.5L24.7 8.1L32.8 8.1C35.3 8.1 37.3 8.6 38.6 9.5C39.9 10.4 40.6 11.7 40.6 13.3C40.6 14.6 40.2 15.6 39.4 16.5C38.6 17.4 37.5 18.1 36.3 18.4L36.3 18.5C37.9 18.7 39.1 19.3 40.1 20.2C41 21.2 41.5 22.4 41.5 23.8C41.5 25.9 40.8 27.5 39.3 28.7C37.8 29.9 35.8 30.5 33.3 30.5L24.7 30.5M29.7 11.8L29.7 17.1L31.9 17.1C33 17.1 33.8 16.9 34.4 16.4C35 15.9 35.3 15.2 35.3 14.3C35.3 12.6 34.1 11.8 31.6 11.8L29.7 11.8M29.7 20.9L29.7 26.8L32.5 26.8C33.6 26.8 34.5 26.5 35.2 26C35.9 25.4 36.2 24.7 36.2 23.8C36.2 22.9 35.9 22.2 35.2 21.6C34.6 21.1 33.7 20.9 32.5 20.9L29.7 20.9ZM64.5 8.1M56.7 30.5L51 30.5L43.4 8.1L48.8 8.1L53.5 23.7C53.7 24.5 53.9 25.3 54 25.9L54 25.9C54.1 25.2 54.3 24.5 54.5 23.6L59.2 8.1L64.5 8.1ZM63.7 30.5 73.3 8h3.6l9.6 22.5h-5.2L75.1 15.4 68.9 30.5Z"/></symbol>
+</svg>
 
 <div id="visor" class="oculto"><img id="visorImg" alt="Foto"></div>
 
@@ -636,12 +688,21 @@
   var CALIDAD = 0.85;      // calidad JPEG
   var MAX_EN_LISTA = 30;   // documentos como máximo en la lista
 
+  // Formas de pago: lo que va al principio del nombre del archivo y su texto. El logo es el símbolo pago-<codigo>.
+  // Si se cambia aquí, hay que cambiarlo también en CONFIG.PAGOS de Codigo.gs.
+  var PAGOS = [
+    { codigo: 'CAJA', nombre: 'Caja (efectivo)' },
+    { codigo: 'CAIXA', nombre: 'CaixaBank' },
+    { codigo: 'SANTANDER', nombre: 'Santander' },
+    { codigo: 'BBVA', nombre: 'BBVA' }
+  ];
+
   var clave = '';
   var dispositivo = '';    // identificador de este móvil (la asesoría lo activa en su hoja)
   var CLAVE_MOVIL = 'coolCoffe.movil';
   var cfg = null;
   var centro = null;       // centro fijo que devuelve el servidor
-  var fotos = [];          // { id, uid, tipo: 'jpg' | 'pdf', dataUrl, nombre, huella, base64, fecha, paginas, grupo, pagina }
+  var fotos = [];          // { id, uid, tipo: 'jpg' | 'pdf', dataUrl, nombre, huella, base64, fecha, pago, paginas, grupo, pagina }
   var siguienteId = 1;
   var grupos = {};         // PDF separados por páginas: grupo -> documento original (para poder volver a unirlo)
   var siguienteGrupo = 1;
@@ -713,11 +774,11 @@
 
   function ejemploNombre(t) {
     var n = new Array(cfg.cifras).join('0') + '1';
-    return t.codigo + '_' + t.archivo + '_' + n + '_' + hoy() + '.jpg';
+    return PAGOS[0].codigo + '_' + t.codigo + '_' + t.archivo + '_' + n + '_' + hoy() + '.jpg';
   }
 
   function textoNombre(t) {
-    return 'Los archivos se llamarán: <b>' + ejemploNombre(t) + '</b> (o .pdf)<br>El número lo pone el sistema al enviar.';
+    return 'Los archivos se llamarán: <b>' + ejemploNombre(t) + '</b> (o .pdf)<br>Primero va la forma de pago que marques. El número lo pone el sistema al enviar.';
   }
 
   // ---------- Arranque ----------
@@ -967,12 +1028,12 @@
       var g = siguienteGrupo++;
       grupos[g] = f;
       var nuevos = paginas.map(function (b64, i) {
-        return { id: siguienteId++, uid: nuevoUid(), tipo: 'pdf', nombre: f.nombre, huella: f.huella, base64: b64, fecha: f.fecha,
+        return { id: siguienteId++, uid: nuevoUid(), tipo: 'pdf', nombre: f.nombre, huella: f.huella, base64: b64, fecha: f.fecha, pago: f.pago,
           grupo: g, pagina: i + 1, paginas: paginas.length };
       });
       fotos.splice.apply(fotos, [fotos.indexOf(f), 1].concat(nuevos));
       estado('ok', '"' + f.nombre + '" se ha separado en ' + paginas.length + ' documentos: cada página se enviará ' +
-        'como una factura distinta, con su propio número.\nRevisa la fecha de emisión de cada una.');
+        'como una factura distinta, con su propio número.\nRevisa la fecha de emisión y la forma de pago de cada una.');
     }).catch(function (err) {
       estado('error', 'No se ha podido separar "' + f.nombre + '"' +
         (esProtegido(err) ? ': el PDF está protegido.' : ': ' + mensajeError(err)) + '\nSe enviará entero.');
@@ -988,7 +1049,9 @@
     if (!original) return;
     var primero = -1;
     fotos.forEach(function (x, i) {
-      if (x.grupo === g && primero < 0) { primero = i; original.fecha = x.fecha; }
+      if (x.grupo !== g) return;
+      if (primero < 0) { primero = i; original.fecha = x.fecha; original.pago = x.pago; }
+      else if (x.pago !== original.pago) original.pago = ''; // pagadas de forma distinta: hay que volver a marcarla
     });
     fotos = fotos.filter(function (x) { return x.grupo !== g; });
     fotos.splice(primero < 0 ? fotos.length : primero, 0, original);
@@ -1041,12 +1104,63 @@
     return null;
   }
 
+  // Botones con los logos para marcar la forma de pago. grupo = nombre del grupo de opciones.
+  function opcionesPago(cont, grupo, marcado, alElegirPago) {
+    cont.innerHTML = '';
+    PAGOS.forEach(function (p) {
+      var l = document.createElement('label');
+      l.className = 'pago-op' + (p.codigo === marcado ? ' marcada' : '');
+      l.title = p.nombre;
+      l.innerHTML = '<input type="radio" name="' + grupo + '" value="' + p.codigo + '">' +
+        '<svg aria-hidden="true" viewBox="' + $('pago-' + p.codigo).getAttribute('viewBox') + '"><use href="#pago-' + p.codigo + '"></use></svg>';
+      var r = l.querySelector('input');
+      r.setAttribute('aria-label', p.nombre);
+      r.checked = p.codigo === marcado;
+      r.addEventListener('change', function () {
+        if (ocupado) { opcionesPago(cont, grupo, marcado, alElegirPago); return; }
+        marcado = p.codigo;
+        Array.prototype.forEach.call(cont.children, function (x) { x.classList.toggle('marcada', x === l); });
+        alElegirPago(p.codigo);
+      });
+      cont.appendChild(l);
+    });
+  }
+
+  function bloquePago(f, div) {
+    var b = document.createElement('div');
+    b.className = 'pago';
+    var t = document.createElement('div');
+    t.className = 'pago-titulo';
+    t.innerHTML = '¿Cómo se ha pagado? <span class="falta">Falta marcarlo</span>';
+    var o = document.createElement('div');
+    o.className = 'pago-opciones';
+    opcionesPago(o, 'pago_' + f.id, f.pago, function (codigo) {
+      f.pago = codigo;
+      f.avisoPago = false;
+      div.classList.remove('sin-pago');
+      pintarPagoTodos();
+    });
+    b.appendChild(t);
+    b.appendChild(o);
+    return b;
+  }
+
+  // Con varios documentos: marca la misma forma de pago en todos (luego se puede cambiar en cada uno).
+  function pintarPagoTodos() {
+    $('pagoTodos').classList.toggle('oculto', fotos.length < 2);
+    var igual = fotos.length && fotos.every(function (f) { return f.pago === fotos[0].pago; }) ? fotos[0].pago : '';
+    opcionesPago($('pagoTodosOpciones'), 'pago_todos', igual, function (codigo) {
+      fotos.forEach(function (f) { f.pago = codigo; f.avisoPago = false; });
+      pintarLista();
+    });
+  }
+
   function pintarLista() {
     var cont = $('items');
     cont.innerHTML = '';
     fotos.forEach(function (f, i) {
       var div = document.createElement('div');
-      div.className = 'item' + (f.grupo ? ' pagina' : '');
+      div.className = 'item' + (f.grupo ? ' pagina' : '') + (f.avisoPago ? ' sin-pago' : '');
 
       var img;
       if (f.tipo === 'pdf') {
@@ -1100,9 +1214,11 @@
       div.appendChild(img);
       div.appendChild(datos);
       div.appendChild(quitar);
+      div.appendChild(bloquePago(f, div));
       cont.appendChild(div);
     });
 
+    pintarPagoTodos();
     var n = fotos.length;
     $('lista').classList.toggle('oculto', n === 0);
     $('tituloLista').textContent = n === 1 ? '1 documento para enviar' : n + ' documentos para enviar';
@@ -1160,13 +1276,13 @@
         var leer = esPdf(file)
           ? leerPdf(file).then(function (p) {
               var doc = { id: siguienteId++, uid: nuevoUid(), tipo: 'pdf', nombre: p.nombre, huella: huella(file),
-                base64: p.base64, fecha: hoy(), paginas: null };
+                base64: p.base64, fecha: hoy(), pago: '', paginas: null };
               fotos.push(doc);
               nuevosPdf.push(doc);
             })
           : comprimir(file).then(function (dataUrl) {
               fotos.push({ id: siguienteId++, uid: nuevoUid(), tipo: 'jpg', dataUrl: dataUrl, nombre: deCamara ? '' : (file.name || ''),
-                huella: huella(file), base64: dataUrl.split(',')[1], fecha: hoy() });
+                huella: huella(file), base64: dataUrl.split(',')[1], fecha: hoy(), pago: '' });
             });
         return leer.catch(function (err) {
           errores.push(mensajeError(err));
@@ -1207,6 +1323,17 @@
       if (fotos[i].fecha > max) { estado('error', 'La fecha del documento ' + (i + 1) + ' no puede ser futura.'); return; }
     }
 
+    var sinPago = [];
+    fotos.forEach(function (f, i) { f.avisoPago = !f.pago; if (!f.pago) sinPago.push(i + 1); });
+    if (sinPago.length) {
+      pintarLista();
+      estado('error', sinPago.length === 1
+        ? 'Marca cómo se ha pagado el documento ' + sinPago[0] + '.'
+        : 'Marca cómo se han pagado los documentos ' + sinPago.slice(0, -1).join(', ') + ' y ' + sinPago[sinPago.length - 1] + '.');
+      $('items').children[sinPago[0] - 1].scrollIntoView({ block: 'center' });
+      return;
+    }
+
     var pendientes = fotos.slice();
     var enviados = [];
     bloquear(true);
@@ -1217,7 +1344,7 @@
     pendientes.forEach(function (f, i) {
       paso = paso.then(function () {
         estado('info', pendientes.length > 1 ? 'Enviando documento ' + (i + 1) + ' de ' + pendientes.length + '…' : 'Enviando…');
-        var datos = { id: f.uid, fecha: f.fecha, tipo: f.tipo, base64: f.base64, dispositivo: dispositivo };
+        var datos = { id: f.uid, fecha: f.fecha, pago: f.pago, tipo: f.tipo, base64: f.base64, dispositivo: dispositivo };
         return llamar('subirDocumento', clave, datos).then(function (r) {
           enviados.push(r.nombre);
           fotos = fotos.filter(function (x) { return x.id !== f.id; });
